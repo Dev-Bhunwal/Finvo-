@@ -47,7 +47,10 @@ export default function CustomersPage() {
 
   // Subscriptions to database
   useEffect(() => {
-    if (!business) return;
+    if (!business) {
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     const unsub = listenToCollection<any>(
@@ -228,7 +231,23 @@ export default function CustomersPage() {
       )}
 
       {/* Customers Table */}
-      {loading ? (
+      {!business ? (
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-12 text-center max-w-md mx-auto space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <h3 className="text-sm font-bold text-neutral-800">Business Profile Required</h3>
+          <p className="text-xs text-neutral-400 leading-normal">
+            You need to set up your business details before creating customer ledgers.
+          </p>
+          <a
+            href="/dashboard/settings"
+            className="inline-flex h-9 px-5 items-center justify-center rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 text-xs font-semibold"
+          >
+            Configure Business Settings
+          </a>
+        </div>
+      ) : loading ? (
         <div className="h-40 flex items-center justify-center">
           <div className="w-6 h-6 border-2 border-neutral-200 border-t-neutral-900 rounded-full animate-spin" />
         </div>

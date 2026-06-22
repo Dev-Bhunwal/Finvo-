@@ -53,7 +53,10 @@ export default function DashboardPage() {
 
   // Load database subscriptions
   useEffect(() => {
-    if (!user || !business) return;
+    if (!user || !business) {
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
 

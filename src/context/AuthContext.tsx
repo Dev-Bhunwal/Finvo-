@@ -165,11 +165,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const loadBusinessForUser = async (uid: string) => {
-    // Admins may access any business or a primary admin business
-    const bizList = await fetchCollection<any>("businesses", [{ field: "ownerUid", op: "==", value: uid }]);
-    if (bizList && bizList.length > 0) {
-      setBusiness(bizList[0]);
-    } else {
+    console.log("[AuthContext] Loading business for UID:", uid);
+    try {
+      // 1. Try querying by ownerUid
+      let bizList = await fetchCollection<any>("businesses", [{ field: "ownerUid", op: "==", value: uid }]);
+      console.log("[AuthContext] Fetched businesses by ownerUid:", bizList);
+
+      // 2. If empty, try querying by uid field
+      if (!bizList || bizList.length === 0) {
+        bizList = await fetchCollection<any>("businesses", [{ field: "uid", op: "==", value: uid }]);
+        console.log("[AuthContext] Fetched businesses by uid:", bizList);
+      }
+
+      // 3. If still empty, try fetching directly by user ID as document ID
+      if (!bizList || bizList.length === 0) {
+        const directBiz = await fetchDocById<any>("businesses", uid);
+        console.log("[AuthContext] Fetched business directly by doc ID:", directBiz);
+        if (directBiz) {
+          bizList = [directBiz];
+        }
+      }
+
+      if (bizList && bizList.length > 0) {
+        const biz = bizList[0];
+        // Ensure businessId is populated
+        if (!biz.businessId) {
+          biz.businessId = biz.id || uid;
+        }
+        console.log("[AuthContext] Setting active business:", biz);
+        setBusiness(biz);
+      } else {
+        console.log("[AuthContext] No business found for user:", uid);
+        setBusiness(null);
+      }
+    } catch (error) {
+      console.error("[AuthContext] Error loading business for user:", error);
       setBusiness(null);
     }
   };

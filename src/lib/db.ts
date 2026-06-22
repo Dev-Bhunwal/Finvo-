@@ -476,7 +476,17 @@ export async function fetchCollection<T>(collectionName: string, filters?: { fie
       });
     }
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as T);
+    return snapshot.docs.map(doc => {
+      const data = doc.data();
+      const idKey = collectionName === "users" ? "uid" : 
+                    collectionName === "settings" ? "settingsId" : 
+                    collectionName + "Id";
+      return {
+        id: doc.id,
+        [idKey]: data[idKey] || doc.id,
+        ...data
+      } as unknown as T;
+    });
   } else {
     let list = getSimulatedCollection(collectionName) as T[];
     if (filters) {
@@ -498,7 +508,18 @@ export async function fetchDocById<T>(collectionName: string, docId: string): Pr
     try {
       const docRef = firestoreDoc(db, collectionName, docId);
       const docSnap = await firestoreGetDoc(docRef);
-      return docSnap.exists() ? (docSnap.data() as T) : null;
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const idKey = collectionName === "users" ? "uid" : 
+                      collectionName === "settings" ? "settingsId" : 
+                      collectionName + "Id";
+        return {
+          id: docSnap.id,
+          [idKey]: data[idKey] || docSnap.id,
+          ...data
+        } as unknown as T;
+      }
+      return null;
     } catch (e) {
       console.error(`Error fetching document by ID in ${collectionName}:`, e);
       return null;
@@ -624,7 +645,17 @@ export function listenToCollection<T>(
       q = query(q, where(f.field, f.op as any, f.value));
     });
     return onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => doc.data() as T);
+      const items = snapshot.docs.map(doc => {
+        const data = doc.data();
+        const idKey = collectionName === "users" ? "uid" : 
+                      collectionName === "settings" ? "settingsId" : 
+                      collectionName + "Id";
+        return {
+          id: doc.id,
+          [idKey]: data[idKey] || doc.id,
+          ...data
+        } as unknown as T;
+      });
       callback(items);
     });
   } else {

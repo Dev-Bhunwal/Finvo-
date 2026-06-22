@@ -25,7 +25,10 @@ export default function ReportsPage() {
 
   // Load database
   useEffect(() => {
-    if (!business) return;
+    if (!business) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
 
     const unsubTx = listenToCollection<any>(
@@ -236,7 +239,23 @@ export default function ReportsPage() {
       {/* Monthly Statements Breakdowns */}
       <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-sm">
         <h3 className="text-sm font-bold text-neutral-800 mb-6">Calendar Month Breakdown</h3>
-        {loading ? (
+        {!business ? (
+          <div className="py-8 text-center max-w-sm mx-auto space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <h4 className="text-xs font-bold text-neutral-800">Business Profile Required</h4>
+            <p className="text-[10px] text-neutral-400 leading-normal">
+              Configure your business profile under settings to generate monthly ledger statements.
+            </p>
+            <a
+              href="/dashboard/settings"
+              className="inline-flex h-8 px-4 items-center justify-center rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 text-[10px] font-semibold"
+            >
+              Configure Business Settings
+            </a>
+          </div>
+        ) : loading ? (
           <div className="h-40 flex items-center justify-center">
             <div className="w-6 h-6 border-2 border-neutral-200 border-t-neutral-900 rounded-full animate-spin" />
           </div>

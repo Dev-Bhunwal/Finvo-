@@ -42,7 +42,10 @@ export default function SettingsPage() {
 
   // Load configuration settings
   useEffect(() => {
-    if (!business) return;
+    if (!business) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
 
     // Seed defaults
@@ -73,38 +76,74 @@ export default function SettingsPage() {
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!business || !user) return;
+    if (!user) return;
     setSaving(true);
 
     try {
-      // Update business document
-      await updateDoc("businesses", business.businessId, {
-        businessName: bizName,
-        address,
-        gstNumber: gstNum
-      });
+      if (business) {
+        // Update existing business document
+        await updateDoc("businesses", business.businessId, {
+          businessName: bizName,
+          address,
+          gstNumber: gstNum
+        });
 
-      // Update settings document
-      const settingsId = business.businessId;
-      await updateDoc("settings", settingsId, {
-        currency,
-        language,
-        notificationPreferences: {
-          whatsapp,
-          email: emailNotif,
-          sms: smsNotif
-        }
-      });
+        // Update settings document
+        const settingsId = business.businessId;
+        await updateDoc("settings", settingsId, {
+          currency,
+          language,
+          notificationPreferences: {
+            whatsapp,
+            email: emailNotif,
+            sms: smsNotif
+          }
+        });
 
-      await refreshBusiness();
+        await refreshBusiness();
 
-      await createAuditLog(user.uid, business.businessId, "SETTINGS_UPDATE", { bizName, currency, language });
-      await createNotification(user.uid, "Settings Saved", "Your shop settings and contact choices have been updated.", "announcement");
-      
-      alert("Settings saved successfully!");
+        await createAuditLog(user.uid, business.businessId, "SETTINGS_UPDATE", { bizName, currency, language });
+        await createNotification(user.uid, "Settings Saved", "Your shop settings and contact choices have been updated.", "announcement");
+        
+        alert("Settings saved successfully!");
+      } else {
+        // Create new business profile!
+        const bizId = "biz_" + Math.random().toString(36).substring(2, 11);
+        const newBiz = {
+          businessId: bizId,
+          ownerUid: user.uid,
+          businessName: bizName || "My Shop",
+          businessType: "General Retail",
+          address: address || "Not configured",
+          gstNumber: gstNum || "",
+          createdAt: new Date().toISOString()
+        };
+        await insertDoc("businesses", bizId, newBiz);
+
+        // Create new settings document
+        await insertDoc("settings", bizId, {
+          settingsId: bizId,
+          businessId: bizId,
+          ownerUid: user.uid,
+          currency,
+          language,
+          notificationPreferences: {
+            whatsapp,
+            email: emailNotif,
+            sms: smsNotif
+          }
+        });
+
+        await refreshBusiness();
+
+        await createAuditLog(user.uid, bizId, "SETTINGS_CREATE", { bizName, currency, language });
+        await createNotification(user.uid, "Business Configured", "Your business profile has been initialized.", "announcement");
+        
+        alert("Business profile created successfully!");
+      }
     } catch (e) {
       console.error(e);
-      alert("Failed to save settings.");
+      alert("Failed to save settings: " + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -112,7 +151,7 @@ export default function SettingsPage() {
 
   // Razorpay Payment Simulation
   const handleUpgradePayment = async (status: "success" | "failed") => {
-    if (!user || !business) return;
+    if (!user) return;
     setPaying(true);
 
     setTimeout(async () => {
@@ -151,7 +190,7 @@ export default function SettingsPage() {
         });
 
         // Audit & notifications
-        await createAuditLog(user.uid, business.businessId, "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
+        await createAuditLog(user.uid, business?.businessId || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
         await createNotification(
           user.uid,
           "Pro Membership Unlocked",
