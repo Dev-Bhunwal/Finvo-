@@ -26,9 +26,12 @@ if (isFirebaseConfigured) {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
     auth = getAuth(app);
     db = getFirestore(app);
+    console.log("Firebase initialized successfully for Project ID:", firebaseConfig.projectId);
   } catch (error) {
     console.error("Firebase initialization failed:", error);
   }
+} else {
+  console.log("Firebase keys missing. Launching local Sandbox Simulation Mode.");
 }
 
 export { auth, db };
