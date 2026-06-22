@@ -29,7 +29,7 @@ export function notifySimulatedDBChange() {
 }
 
 // ----------------------------------------------------
-// DEFAULT SEED DATA
+// DEFAULT SEED DATA (SmartKhata Nested Schema)
 // ----------------------------------------------------
 const defaultUsers = [
   {
@@ -40,6 +40,18 @@ const defaultUsers = [
     profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
     subscriptionPlan: "free",
     subscriptionStatus: "active",
+    isPremium: false,
+    currentTier: "Free Trial",
+    profile: {
+      businessName: "Sharma Kirana Store",
+      ownerName: "Ramesh Sharma",
+      phoneNumber: "+91 98765 43210",
+      registrationDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+      isPremium: false,
+      currentTier: "Free Trial",
+      address: "12, Main Bazar Road, Jaipur, Rajasthan",
+      gstNumber: ""
+    },
     createdAt: new Date().toISOString(),
     lastLogin: new Date().toISOString()
   },
@@ -51,6 +63,18 @@ const defaultUsers = [
     profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
     subscriptionPlan: "pro",
     subscriptionStatus: "active",
+    isPremium: true,
+    currentTier: "Premium",
+    profile: {
+      businessName: "VM Outfitters & Apparel",
+      ownerName: "Vikram Malhotra",
+      phoneNumber: "+91 91234 56789",
+      registrationDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+      isPremium: true,
+      currentTier: "Premium",
+      address: "Block G-4, Connaught Place, New Delhi",
+      gstNumber: "07AAAAA1111A1Z1"
+    },
     createdAt: new Date().toISOString(),
     lastLogin: new Date().toISOString()
   },
@@ -62,224 +86,265 @@ const defaultUsers = [
     profileImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80",
     subscriptionPlan: "admin",
     subscriptionStatus: "active",
+    isPremium: true,
+    currentTier: "Premium",
+    profile: {
+      businessName: "Finvo Headquarters",
+      ownerName: "Finvo Admin",
+      phoneNumber: "+91 99999 88888",
+      registrationDate: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString(),
+      isPremium: true,
+      currentTier: "Premium",
+      address: "Admin Control Suite 1, CP, New Delhi",
+      gstNumber: "07ADMIN1111A1Z1"
+    },
     createdAt: new Date().toISOString(),
     lastLogin: new Date().toISOString()
   }
 ];
 
-const defaultBusinesses = [
+const defaultKhatas = [
   {
-    businessId: "biz_ramesh_grocery",
-    ownerUid: "mock_user_free",
-    businessName: "Sharma Kirana Store",
-    businessType: "Retail Grocery",
-    address: "12, Main Bazar Road, Jaipur, Rajasthan",
-    gstNumber: "",
-    createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    id: "khata_ramesh_1",
+    khataId: "khata_ramesh_1",
+    userId: "mock_user_free",
+    name: "Sharma Kirana Store",
+    description: "Daily retail khata",
+    createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAtClient: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    businessName: "VM Outfitters & Apparel",
-    businessType: "Retail Clothing Store",
-    address: "Block G-4, Connaught Place, New Delhi",
-    gstNumber: "07AAAAA1111A1Z1",
-    createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString()
+    id: "khata_vikram_1",
+    khataId: "khata_vikram_1",
+    userId: "mock_user_pro",
+    name: "VM Outfitters Ledger",
+    description: "Apparel store customer book",
+    createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAtClient: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString()
   }
 ];
 
-const defaultCustomers = [
+const defaultContacts = [
   {
-    customerId: "cust_1",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerName: "Rahul Verma",
+    id: "khata_vikram_1__rahul_verma",
+    customerId: "khata_vikram_1__rahul_verma",
+    khataId: "khata_vikram_1",
+    name: "Rahul Verma",
     phone: "+91 98888 77777",
-    email: "rahul.verma@example.com",
-    address: "Flat 402, Skyline Residency, Delhi",
-    totalCredit: 12500,
-    totalDebit: 8000,
     balance: 4500, // 4500 Pending
-    createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString()
+    totalGot: 8000,
+    totalGave: 12500,
+    hasUnsettledUdhaar: true,
+    lastTransaction: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAtClient: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
-    customerId: "cust_2",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerName: "Pooja Mehta",
+    id: "khata_vikram_1__pooja_mehta",
+    customerId: "khata_vikram_1__pooja_mehta",
+    khataId: "khata_vikram_1",
+    name: "Pooja Mehta",
     phone: "+91 97777 66666",
-    email: "pooja.mehta@example.com",
-    address: "Sector 15, Gurugram",
-    totalCredit: 4500,
-    totalDebit: 4500,
     balance: 0,
-    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
+    totalGot: 4500,
+    totalGave: 4500,
+    hasUnsettledUdhaar: false,
+    lastTransaction: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAtClient: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
-    customerId: "cust_3",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerName: "Amit Patel",
+    id: "khata_vikram_1__amit_patel",
+    customerId: "khata_vikram_1__amit_patel",
+    khataId: "khata_vikram_1",
+    name: "Amit Patel",
     phone: "+91 96666 55555",
-    email: "amit.patel@example.com",
-    address: "Vasant Kunj, New Delhi",
-    totalCredit: 8200,
-    totalDebit: 0,
     balance: 8200, // 8200 Pending
-    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+    totalGot: 0,
+    totalGave: 8200,
+    hasUnsettledUdhaar: true,
+    lastTransaction: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAtClient: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
-    customerId: "cust_4",
-    businessId: "biz_ramesh_grocery",
-    ownerUid: "mock_user_free",
-    customerName: "Sanjay Gupta",
+    id: "khata_ramesh_1__sanjay_gupta",
+    customerId: "khata_ramesh_1__sanjay_gupta",
+    khataId: "khata_ramesh_1",
+    name: "Sanjay Gupta",
     phone: "+91 95555 44444",
-    email: "sanjay@grocery.com",
-    address: "Bazar Gali, Jaipur",
-    totalCredit: 3400,
-    totalDebit: 1200,
     balance: 2200,
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+    totalGot: 1200,
+    totalGave: 3400,
+    hasUnsettledUdhaar: true,
+    lastTransaction: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAtClient: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
   }
 ];
 
 const defaultTransactions = [
   {
+    id: "tx_1",
     transactionId: "tx_1",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "cust_1",
-    type: "credit",
+    khataId: "khata_vikram_1",
+    name: "Rahul Verma",
     amount: 12500,
-    description: "Festive Lehenga Purchase",
     date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: false, // Gave (Lent)
+    phone: "+91 98888 77777",
+    description: "Festive Lehenga Purchase",
+    isCleared: false,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_2",
     transactionId: "tx_2",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "cust_1",
-    type: "debit",
+    khataId: "khata_vikram_1",
+    name: "Rahul Verma",
     amount: 8000,
+    date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: true, // Got (Received)
+    phone: "+91 98888 77777",
     description: "Partial Payment via UPI",
-    date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCleared: false,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_3",
     transactionId: "tx_3",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "cust_2",
-    type: "credit",
+    khataId: "khata_vikram_1",
+    name: "Pooja Mehta",
     amount: 4500,
-    description: "Cotton Suit Sets",
     date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: false,
+    phone: "+91 97777 66666",
+    description: "Cotton Suit Sets",
+    isCleared: true,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_4",
     transactionId: "tx_4",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "cust_2",
-    type: "debit",
+    khataId: "khata_vikram_1",
+    name: "Pooja Mehta",
     amount: 4500,
-    description: "Paid cash full settlement",
     date: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: true,
+    phone: "+91 97777 66666",
+    description: "Paid cash full settlement",
+    isCleared: true,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_5",
     transactionId: "tx_5",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "cust_3",
-    type: "credit",
+    khataId: "khata_vikram_1",
+    name: "Amit Patel",
     amount: 8200,
-    description: "Denim Jackets & Shirts",
     date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: false,
+    phone: "+91 96666 55555",
+    description: "Denim Jackets & Shirts",
+    isCleared: false,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_6",
     transactionId: "tx_6",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "",
-    type: "income",
+    khataId: "khata_vikram_1",
+    name: "Direct Shop Sales",
     amount: 32000,
-    description: "Direct retail store sales cash",
     date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: true,
+    description: "Direct retail store sales cash",
+    isCleared: true,
+    isUdhaar: false,
+    updatedAtClient: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_7",
     transactionId: "tx_7",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "",
-    type: "expense",
+    khataId: "khata_vikram_1",
+    name: "Fabric Supplier",
     amount: 15000,
-    description: "Fabric Material Sourcing",
     date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: false,
+    description: "Fabric Material Sourcing",
+    isCleared: true,
+    isUdhaar: false,
+    updatedAtClient: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_8",
     transactionId: "tx_8",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    customerId: "",
-    type: "expense",
+    khataId: "khata_vikram_1",
+    name: "Electricity Board",
     amount: 4500,
-    description: "Monthly Electricity bill",
     date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: false,
+    description: "Monthly Electricity bill",
+    isCleared: true,
+    isUdhaar: false,
+    updatedAtClient: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_9",
     transactionId: "tx_9",
-    businessId: "biz_ramesh_grocery",
-    ownerUid: "mock_user_free",
-    customerId: "cust_4",
-    type: "credit",
+    khataId: "khata_ramesh_1",
+    name: "Sanjay Gupta",
     amount: 3400,
-    description: "Monthly Groceries",
     date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: false,
+    phone: "+91 95555 44444",
+    description: "Monthly Groceries",
+    isCleared: false,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
+    id: "tx_10",
     transactionId: "tx_10",
-    businessId: "biz_ramesh_grocery",
-    ownerUid: "mock_user_free",
-    customerId: "cust_4",
-    type: "debit",
+    khataId: "khata_ramesh_1",
+    name: "Sanjay Gupta",
     amount: 1200,
-    description: "Paid at store counter",
     date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    isCredit: true,
+    phone: "+91 95555 44444",
+    description: "Paid at store counter",
+    isCleared: false,
+    isUdhaar: true,
+    updatedAtClient: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
   }
 ];
 
 const defaultSettings = [
   {
-    settingsId: "biz_ramesh_grocery",
-    businessId: "biz_ramesh_grocery",
+    settingsId: "mock_user_free",
+    businessId: "khata_ramesh_1",
     ownerUid: "mock_user_free",
     currency: "INR",
     language: "English",
-    notificationPreferences: {
-      whatsapp: true,
-      email: true,
-      sms: false
-    }
+    notificationPreferences: { whatsapp: true, email: true, sms: false }
   },
   {
-    settingsId: "biz_vikram_apparel",
-    businessId: "biz_vikram_apparel",
+    settingsId: "mock_user_pro",
+    businessId: "khata_vikram_1",
     ownerUid: "mock_user_pro",
     currency: "INR",
     language: "English",
-    notificationPreferences: {
-      whatsapp: true,
-      email: true,
-      sms: true
-    }
+    notificationPreferences: { whatsapp: true, email: true, sms: true }
   }
 ];
 
@@ -301,15 +366,6 @@ const defaultNotifications = [
     type: "security",
     read: true,
     createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
-  },
-  {
-    notificationId: "notif_3",
-    uid: "mock_user_free",
-    title: "Upgrade to Pro",
-    message: "Access premium capabilities like advanced reports PDF export, and writing logs by upgrading today.",
-    type: "announcement",
-    read: false,
-    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
   }
 ];
 
@@ -317,47 +373,22 @@ const defaultAuditLogs = [
   {
     logId: "log_1",
     uid: "mock_user_pro",
-    businessId: "biz_vikram_apparel",
+    khataId: "khata_vikram_1",
     action: "LOGIN",
     metadata: { browser: "Chrome", os: "Windows 11" },
     timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
-  },
-  {
-    logId: "log_2",
-    uid: "mock_user_pro",
-    businessId: "biz_vikram_apparel",
-    action: "CREATE_CUSTOMER",
-    metadata: { customerName: "Amit Patel", phone: "+91 96666 55555" },
-    timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
-  },
-  {
-    logId: "log_3",
-    uid: "mock_user_pro",
-    businessId: "biz_vikram_apparel",
-    action: "SUBSCRIPTION_UPGRADE",
-    metadata: { plan: "pro", gateway: "Razorpay", amount: 499 },
-    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
   }
 ];
 
 const defaultAiInsights = [
   {
     insightId: "insight_1",
-    businessId: "biz_vikram_apparel",
+    khataId: "khata_vikram_1",
     ownerUid: "mock_user_pro",
     title: "High Pending Credits Warning",
     description: "Credit pending from customer Rahul Verma has remained outstanding for over 15 days.",
     type: "warning",
     createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
-  },
-  {
-    insightId: "insight_2",
-    businessId: "biz_vikram_apparel",
-    ownerUid: "mock_user_pro",
-    title: "Profit Margins Increasing",
-    description: "Net sales income has increased by 18% compared to last week due to higher retail transactions.",
-    type: "success",
-    createdAt: new Date().toISOString()
   }
 ];
 
@@ -368,8 +399,8 @@ function initializeLocalStorageDB() {
   const keyPrefix = "finvo_db_";
   const collections = {
     users: defaultUsers,
-    businesses: defaultBusinesses,
-    customers: defaultCustomers,
+    khatas: defaultKhatas,
+    contacts: defaultContacts,
     transactions: defaultTransactions,
     settings: defaultSettings,
     notifications: defaultNotifications,
@@ -393,17 +424,34 @@ initializeLocalStorageDB();
 // DATABASE API INTERFACE
 // ----------------------------------------------------
 
+function getSimulatedCollectionName(path: string): string {
+  if (path.includes("/transactions")) return "transactions";
+  if (path.includes("/contacts")) return "contacts";
+  if (path.includes("/khatas")) return "khatas";
+  if (path.includes("/notifications")) return "notifications";
+  if (path.includes("/auditLogs")) return "auditLogs";
+  if (path.includes("/aiInsights")) return "aiInsights";
+  if (path.includes("/settings")) return "settings";
+  if (path.includes("/payments")) return "payments";
+  if (path.includes("/subscriptions")) return "subscriptions";
+  if (path.endsWith("users") || path.includes("/users/")) {
+    const parts = path.split("/");
+    if (parts.length === 2 && parts[0] === "users") return "users";
+  }
+  return path.split("/").pop() || path;
+}
+
 // Write an audit log
 export async function createAuditLog(
   uid: string, 
-  businessId: string, 
+  khataId: string, 
   action: string, 
   metadata: Record<string, any>
 ) {
   const newLog = {
     logId: "log_" + Math.random().toString(36).substring(2, 11),
     uid,
-    businessId,
+    khataId,
     action,
     metadata,
     timestamp: new Date().toISOString()
@@ -411,7 +459,7 @@ export async function createAuditLog(
 
   if (isFirebaseConfigured) {
     try {
-      await firestoreSetDoc(firestoreDoc(db, "auditLogs", newLog.logId), newLog);
+      await firestoreSetDoc(firestoreDoc(db, `users/${uid}/auditLogs`, newLog.logId), newLog);
     } catch (e) {
       console.error("Firebase Audit Log failed:", e);
     }
@@ -442,7 +490,7 @@ export async function createNotification(
 
   if (isFirebaseConfigured) {
     try {
-      await firestoreSetDoc(firestoreDoc(db, "notifications", newNotif.notificationId), newNotif);
+      await firestoreSetDoc(firestoreDoc(db, `users/${uid}/notifications`, newNotif.notificationId), newNotif);
     } catch (e) {
       console.error("Firebase notification build failed:", e);
     }
@@ -455,15 +503,71 @@ export async function createNotification(
 }
 
 // Local Storage helpers
-function getSimulatedCollection(name: string): any[] {
+function getSimulatedCollection(path: string): any[] {
   if (typeof window === "undefined") return [];
+  const name = getSimulatedCollectionName(path);
   const val = localStorage.getItem("finvo_db_" + name);
-  return val ? JSON.parse(val) : [];
+  let list = val ? JSON.parse(val) : [];
+
+  // Parse filters inside path to emulate user / khata bounds
+  const parts = path.split("/");
+  if (parts.length > 1 && parts[0] === "users") {
+    const userId = parts[1];
+    if (name === "users") {
+      list = list.filter((u: any) => u.uid === userId);
+    } else if (name === "khatas") {
+      list = list.filter((k: any) => k.userId === userId || k.ownerUid === userId);
+    } else if (name === "contacts") {
+      list = list.filter((c: any) => c.khataId?.startsWith(userId) || c.userId === userId);
+    } else if (name === "notifications" || name === "auditLogs" || name === "payments" || name === "subscriptions") {
+      list = list.filter((item: any) => item.uid === userId);
+    } else if (name === "transactions") {
+      // Path format: users/{userId}/khatas/{khataId}/transactions
+      if (parts.length > 3) {
+        const khataId = parts[3];
+        list = list.filter((t: any) => t.khataId === khataId);
+      }
+    }
+  }
+  return list;
 }
 
-function saveSimulatedCollection(name: string, data: any[]) {
+function saveSimulatedCollection(path: string, data: any[]) {
   if (typeof window === "undefined") return;
-  localStorage.setItem("finvo_db_" + name, JSON.stringify(data));
+  const name = getSimulatedCollectionName(path);
+  
+  // Merge back with non-filtered items in LocalStorage if it was scoped
+  const key = "finvo_db_" + name;
+  const parts = path.split("/");
+  if (parts.length > 1 && parts[0] === "users") {
+    const userId = parts[1];
+    const fullList = JSON.parse(localStorage.getItem(key) || "[]");
+    
+    // Filter out items belonging to this path scope from full list
+    let filteredOut: any[] = [];
+    if (name === "users") {
+      filteredOut = fullList.filter((u: any) => u.uid !== userId);
+    } else if (name === "khatas") {
+      filteredOut = fullList.filter((k: any) => k.userId !== userId && k.ownerUid !== userId);
+    } else if (name === "contacts") {
+      filteredOut = fullList.filter((c: any) => !c.khataId?.startsWith(userId) && c.userId !== userId);
+    } else if (name === "notifications" || name === "auditLogs" || name === "payments" || name === "subscriptions") {
+      filteredOut = fullList.filter((item: any) => item.uid !== userId);
+    } else if (name === "transactions") {
+      if (parts.length > 3) {
+        const khataId = parts[3];
+        filteredOut = fullList.filter((t: any) => t.khataId !== khataId);
+      } else {
+        filteredOut = fullList;
+      }
+    }
+
+    // Merge and save
+    const merged = [...filteredOut, ...data];
+    localStorage.setItem(key, JSON.stringify(merged));
+  } else {
+    localStorage.setItem(key, JSON.stringify(data));
+  }
 }
 
 // Live DB helper wrappers
@@ -478,9 +582,12 @@ export async function fetchCollection<T>(collectionName: string, filters?: { fie
     const snapshot = await getDocs(q);
     return snapshot.docs.map(doc => {
       const data = doc.data();
-      const idKey = collectionName === "users" ? "uid" : 
-                    collectionName === "settings" ? "settingsId" : 
-                    collectionName + "Id";
+      const idKey = collectionName.endsWith("users") ? "uid" : 
+                    collectionName.endsWith("settings") ? "settingsId" : 
+                    collectionName.endsWith("contacts") ? "customerId" :
+                    collectionName.endsWith("transactions") ? "transactionId" :
+                    collectionName.endsWith("khatas") ? "khataId" :
+                    "id";
       return {
         id: doc.id,
         [idKey]: data[idKey] || doc.id,
@@ -510,9 +617,12 @@ export async function fetchDocById<T>(collectionName: string, docId: string): Pr
       const docSnap = await firestoreGetDoc(docRef);
       if (docSnap.exists()) {
         const data = docSnap.data();
-        const idKey = collectionName === "users" ? "uid" : 
-                      collectionName === "settings" ? "settingsId" : 
-                      collectionName + "Id";
+        const idKey = collectionName.endsWith("users") ? "uid" : 
+                      collectionName.endsWith("settings") ? "settingsId" : 
+                      collectionName.endsWith("contacts") ? "customerId" :
+                      collectionName.endsWith("transactions") ? "transactionId" :
+                      collectionName.endsWith("khatas") ? "khataId" :
+                      "id";
         return {
           id: docSnap.id,
           [idKey]: data[idKey] || docSnap.id,
@@ -526,9 +636,12 @@ export async function fetchDocById<T>(collectionName: string, docId: string): Pr
     }
   } else {
     const list = getSimulatedCollection(collectionName);
-    const idKey = collectionName === "users" ? "uid" : 
-                  collectionName === "settings" ? "settingsId" : 
-                  collectionName + "Id";
+    const idKey = collectionName.endsWith("users") ? "uid" : 
+                  collectionName.endsWith("settings") ? "settingsId" : 
+                  collectionName.endsWith("contacts") ? "customerId" :
+                  collectionName.endsWith("transactions") ? "transactionId" :
+                  collectionName.endsWith("khatas") ? "khataId" :
+                  "id";
     const found = list.find((item: any) => item[idKey] === docId || item.id === docId);
     return found ? (found as T) : null;
   }
@@ -540,10 +653,14 @@ export async function insertDoc(collectionName: string, docId: string, data: any
     await firestoreSetDoc(firestoreDoc(db, collectionName, docId), data);
   } else {
     const list = getSimulatedCollection(collectionName);
-    // Overwrite or append
+    const idKey = collectionName.endsWith("users") ? "uid" : 
+                  collectionName.endsWith("settings") ? "settingsId" : 
+                  collectionName.endsWith("contacts") ? "customerId" :
+                  collectionName.endsWith("transactions") ? "transactionId" :
+                  collectionName.endsWith("khatas") ? "khataId" :
+                  "id";
     const idx = list.findIndex((item: any) => {
-      const idKey = collectionName === "users" ? "uid" : collectionName + "Id";
-      return item[idKey] === docId || item.id === docId;
+      return item.id === docId || item[idKey] === docId;
     });
     if (idx >= 0) {
       list[idx] = { ...list[idx], ...data };
@@ -553,8 +670,8 @@ export async function insertDoc(collectionName: string, docId: string, data: any
     saveSimulatedCollection(collectionName, list);
 
     // Recalculate customer credit/debit/balance if this is a transaction
-    if (collectionName === "transactions") {
-      recalculateCustomerBalances(data.businessId);
+    if (collectionName.includes("/transactions")) {
+      recalculateCustomerBalances(data.khataId);
     }
 
     notifySimulatedDBChange();
@@ -567,18 +684,21 @@ export async function updateDoc(collectionName: string, docId: string, data: any
     await firestoreUpdateDoc(firestoreDoc(db, collectionName, docId), data);
   } else {
     const list = getSimulatedCollection(collectionName);
-    const idKey = collectionName === "users" ? "uid" : 
-                  collectionName === "settings" ? "settingsId" :
-                  collectionName + "Id";
+    const idKey = collectionName.endsWith("users") ? "uid" : 
+                  collectionName.endsWith("settings") ? "settingsId" : 
+                  collectionName.endsWith("contacts") ? "customerId" :
+                  collectionName.endsWith("transactions") ? "transactionId" :
+                  collectionName.endsWith("khatas") ? "khataId" :
+                  "id";
                   
-    const idx = list.findIndex((item: any) => item[idKey] === docId);
+    const idx = list.findIndex((item: any) => item.id === docId || item[idKey] === docId);
     if (idx >= 0) {
       list[idx] = { ...list[idx], ...data };
       saveSimulatedCollection(collectionName, list);
 
-      // Recalculate if custom items updated
-      if (collectionName === "transactions") {
-        recalculateCustomerBalances(list[idx].businessId);
+      // Recalculate if transactions items updated
+      if (collectionName.includes("/transactions")) {
+        recalculateCustomerBalances(list[idx].khataId);
       }
       
       notifySimulatedDBChange();
@@ -587,17 +707,22 @@ export async function updateDoc(collectionName: string, docId: string, data: any
 }
 
 // Delete operation
-export async function removeDoc(collectionName: string, docId: string, businessId?: string): Promise<void> {
+export async function removeDoc(collectionName: string, docId: string, khataId?: string): Promise<void> {
   if (isFirebaseConfigured) {
     await firestoreDeleteDoc(firestoreDoc(db, collectionName, docId));
   } else {
     const list = getSimulatedCollection(collectionName);
-    const idKey = collectionName === "users" ? "uid" : collectionName + "Id";
-    const filtered = list.filter((item: any) => item[idKey] !== docId);
+    const idKey = collectionName.endsWith("users") ? "uid" : 
+                  collectionName.endsWith("settings") ? "settingsId" : 
+                  collectionName.endsWith("contacts") ? "customerId" :
+                  collectionName.endsWith("transactions") ? "transactionId" :
+                  collectionName.endsWith("khatas") ? "khataId" :
+                  "id";
+    const filtered = list.filter((item: any) => item.id !== docId && item[idKey] !== docId);
     saveSimulatedCollection(collectionName, filtered);
 
-    if (collectionName === "transactions" && businessId) {
-      recalculateCustomerBalances(businessId);
+    if (collectionName.includes("/transactions") && khataId) {
+      recalculateCustomerBalances(khataId);
     }
     
     notifySimulatedDBChange();
@@ -605,32 +730,37 @@ export async function removeDoc(collectionName: string, docId: string, businessI
 }
 
 // Dynamic Recalculator to mimic Firebase client triggers
-function recalculateCustomerBalances(businessId: string) {
-  const txList = getSimulatedCollection("transactions").filter((t: any) => t.businessId === businessId);
-  const custs = getSimulatedCollection("customers");
+function recalculateCustomerBalances(khataId: string) {
+  const txList = getSimulatedCollection(`transactions`).filter((t: any) => t.khataId === khataId);
+  const contacts = getSimulatedCollection(`contacts`);
 
-  const updatedCusts = custs.map((c: any) => {
-    if (c.businessId !== businessId) return c;
+  const updatedContacts = contacts.map((c: any) => {
+    if (c.khataId !== khataId) return c;
 
     // Filter tx linked to this specific customer
-    const cTx = txList.filter((t: any) => t.customerId === c.customerId);
-    let totalCredit = 0;
-    let totalDebit = 0;
+    const cTx = txList.filter((t: any) => t.name === c.name || t.phone === c.phone || t.customerId === c.id);
+    let totalGot = 0;   // Received cash (isCredit == true)
+    let totalGave = 0;  // Lent cash (isCredit == false)
 
     cTx.forEach((t: any) => {
-      if (t.type === "credit") totalCredit += Number(t.amount);
-      if (t.type === "debit") totalDebit += Number(t.amount);
+      const amt = Number(t.amount || 0);
+      if (t.isCredit) {
+        totalGot += amt;
+      } else {
+        totalGave += amt;
+      }
     });
 
     return {
       ...c,
-      totalCredit,
-      totalDebit,
-      balance: totalCredit - totalDebit
+      totalGot,
+      totalGave,
+      balance: totalGave - totalGot, // net outstanding
+      hasUnsettledUdhaar: (totalGave - totalGot) > 0
     };
   });
 
-  saveSimulatedCollection("customers", updatedCusts);
+  saveSimulatedCollection(`contacts`, updatedContacts);
 }
 
 // Real-Time listener wrapping
@@ -647,9 +777,12 @@ export function listenToCollection<T>(
     return onSnapshot(q, (snapshot) => {
       const items = snapshot.docs.map(doc => {
         const data = doc.data();
-        const idKey = collectionName === "users" ? "uid" : 
-                      collectionName === "settings" ? "settingsId" : 
-                      collectionName + "Id";
+        const idKey = collectionName.endsWith("users") ? "uid" : 
+                      collectionName.endsWith("settings") ? "settingsId" : 
+                      collectionName.endsWith("contacts") ? "customerId" :
+                      collectionName.endsWith("transactions") ? "transactionId" :
+                      collectionName.endsWith("khatas") ? "khataId" :
+                      "id";
         return {
           id: doc.id,
           [idKey]: data[idKey] || doc.id,

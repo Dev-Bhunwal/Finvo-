@@ -30,7 +30,7 @@ import {
 } from "recharts";
 
 export default function DashboardPage() {
-  const { user, business } = useAuth();
+  const { user, activeKhata } = useAuth();
   
   const [transactions, setTransactions] = useState<any[]>([]);
   const [customers, setCustomers] = useState<any[]>([]);
@@ -53,35 +53,35 @@ export default function DashboardPage() {
 
   // Load database subscriptions
   useEffect(() => {
-    if (!user || !business) {
+    if (!user || !activeKhata) {
       setLoading(false);
       return;
     }
 
     setLoading(true);
 
-    // Listen to transactions
+    // Listen to transactions scoped to active Khata subcollection path
     const unsubTx = listenToCollection<any>(
-      "transactions",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/khatas/${activeKhata.id}/transactions`,
+      [],
       (data) => {
         setTransactions(data);
       }
     );
 
-    // Listen to customers
+    // Listen to contacts (customers) scoped to active Khata
     const unsubCust = listenToCollection<any>(
-      "customers",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/contacts`,
+      [{ field: "khataId", op: "==", value: activeKhata.id }],
       (data) => {
         setCustomers(data);
       }
     );
 
-    // Listen to AI Insights
+    // Listen to AI Insights scoped to active Khata
     const unsubInsights = listenToCollection<any>(
-      "aiInsights",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/aiInsights`,
+      [{ field: "khataId", op: "==", value: activeKhata.id }],
       (data) => {
         setAiInsights(data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
       }
@@ -94,7 +94,7 @@ export default function DashboardPage() {
       unsubCust();
       unsubInsights();
     };
-  }, [user, business]);
+  }, [user, activeKhata]);
 
   // Recalculate metrics when collections change
   useEffect(() => {
@@ -113,16 +113,17 @@ export default function DashboardPage() {
       const amt = Number(tx.amount || 0);
 
       if (isToday) {
-        if (tx.type === "income") tIncome += amt;
-        if (tx.type === "expense") tExpense += amt;
-        if (tx.type === "credit") tCredit += amt;
-        if (tx.type === "debit") tDebit += amt;
+        if (tx.isCredit) {
+          tIncome += amt; // Got (Paisa Mila)
+          if (tx.isUdhaar) tDebit += amt; // Outstanding Recovered
+        } else {
+          tExpense += amt; // Gave (Paisa Diya)
+          if (tx.isUdhaar) tCredit += amt; // Outstanding Issued
+        }
       }
 
       if (isThisMonth) {
-        if (tx.type === "income") mRev += amt;
-        // Payments received also count as cash revenue for local shops
-        if (tx.type === "debit") mRev += amt;
+        if (tx.isCredit) mRev += amt;
       }
     });
 
@@ -150,7 +151,7 @@ export default function DashboardPage() {
 
   // Generate an AI Insight Simulator
   const triggerAiInsightGenerator = async () => {
-    if (!business || !user) return;
+    if (!activeKhata || !user) return;
     setGeneratingInsight(true);
 
     setTimeout(async () => {
@@ -183,7 +184,7 @@ export default function DashboardPage() {
       
       const newDoc = {
         insightId,
-        businessId: business.businessId,
+        khataId: activeKhata.id,
         ownerUid: user.uid,
         title: selected.title,
         description: selected.description,
@@ -191,14 +192,14 @@ export default function DashboardPage() {
         createdAt: new Date().toISOString()
       };
 
-      await insertDoc("aiInsights", insightId, newDoc);
+      await insertDoc(`users/${user.uid}/aiInsights`, insightId, newDoc);
       await createNotification(
         user.uid,
         `AI Intelligence: ${selected.title}`,
         selected.description,
         "announcement"
       );
-      await createAuditLog(user.uid, business.businessId, "SETTINGS_UPDATE", { ai_trigger: selected.title });
+      await createAuditLog(user.uid, activeKhata.id, "SETTINGS_UPDATE", { ai_trigger: selected.title });
       setGeneratingInsight(false);
     }, 1200);
   };
@@ -220,12 +221,13 @@ export default function DashboardPage() {
     transactions.forEach(tx => {
       if (dataMap[tx.date]) {
         const amt = Number(tx.amount || 0);
-        if (tx.type === "income" || tx.type === "debit") {
-          dataMap[tx.date].income += amt;
-        } else if (tx.type === "expense") {
-          dataMap[tx.date].expense += amt;
-        } else if (tx.type === "credit") {
-          dataMap[tx.date].credit += amt;
+        if (tx.isCredit) {
+          dataMap[tx.date].income += amt; // Got
+        } else {
+          dataMap[tx.date].expense += amt; // Gave
+          if (tx.isUdhaar) {
+            dataMap[tx.date].credit += amt; // Outstanding Udhar
+          }
         }
       }
     });

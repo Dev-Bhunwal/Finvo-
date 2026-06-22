@@ -30,6 +30,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     isSimulated, 
     notifications, 
     unreadCount, 
+    khatas,
+    activeKhata,
+    changeActiveKhata,
     changeUserSimulated, 
     logout,
     markNotificationRead 
@@ -164,14 +167,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Menu className="w-5 h-5" />
             </button>
             
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-base font-bold text-neutral-900">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <h2 className="text-base font-bold text-neutral-900 leading-tight">
                 {business ? business.businessName : "General Ledger"}
               </h2>
               {business?.gstNumber && (
-                <span className="text-[9px] bg-neutral-100 text-neutral-500 font-semibold px-2 py-0.5 rounded border border-neutral-200">
+                <span className="text-[9px] bg-neutral-100 text-neutral-500 font-semibold px-2 py-0.5 rounded border border-neutral-200 self-start sm:self-center">
                   GST: {business.gstNumber}
                 </span>
+              )}
+              
+              {/* Khata selector dropdown */}
+              {khatas && khatas.length > 0 && activeKhata && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-neutral-300 hidden sm:inline">|</span>
+                  <select
+                    value={activeKhata.id}
+                    onChange={(e) => {
+                      const selected = khatas.find(k => k.id === e.target.value);
+                      if (selected) changeActiveKhata(selected);
+                    }}
+                    className="bg-neutral-50 border border-neutral-200 rounded-xl text-[10px] font-extrabold text-neutral-800 px-2 py-0.5 focus:outline-none focus:border-neutral-900 cursor-pointer shadow-sm hover:bg-neutral-100/50 transition-all"
+                  >
+                    {khatas.map((k) => (
+                      <option key={k.id} value={k.id}>
+                        📖 {k.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               )}
             </div>
           </div>

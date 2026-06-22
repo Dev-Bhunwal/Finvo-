@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 export default function ReportsPage() {
-  const { user, business } = useAuth();
+  const { user, business, activeKhata } = useAuth();
   const isPro = user.subscriptionPlan === "pro" || user.subscriptionPlan === "admin";
 
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -25,15 +25,15 @@ export default function ReportsPage() {
 
   // Load database
   useEffect(() => {
-    if (!business) {
+    if (!user || !activeKhata) {
       setLoading(false);
       return;
     }
     setLoading(true);
 
     const unsubTx = listenToCollection<any>(
-      "transactions",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/khatas/${activeKhata.id}/transactions`,
+      [],
       (txData) => {
         setTransactions(txData);
 
@@ -41,17 +41,26 @@ export default function ReportsPage() {
         const monthsMap: Record<string, { month: string; income: number; expense: number; credit: number; debit: number }> = {};
         
         txData.forEach(tx => {
-          const mKey = tx.date ? tx.date.substring(0, 7) : new Date(tx.createdAt).toISOString().substring(0, 7); // YYYY-MM
+          const mKey = tx.date ? tx.date.substring(0, 7) : new Date(tx.createdAt || tx.updatedAtClient).toISOString().substring(0, 7); // YYYY-MM
           const amt = Number(tx.amount || 0);
 
           if (!monthsMap[mKey]) {
             monthsMap[mKey] = { month: mKey, income: 0, expense: 0, credit: 0, debit: 0 };
           }
 
-          if (tx.type === "income") monthsMap[mKey].income += amt;
-          if (tx.type === "expense") monthsMap[mKey].expense += amt;
-          if (tx.type === "credit") monthsMap[mKey].credit += amt;
-          if (tx.type === "debit") monthsMap[mKey].debit += amt;
+          if (tx.isUdhaar) {
+            if (tx.isCredit) {
+              monthsMap[mKey].debit += amt;
+            } else {
+              monthsMap[mKey].credit += amt;
+            }
+          } else {
+            if (tx.isCredit) {
+              monthsMap[mKey].income += amt;
+            } else {
+              monthsMap[mKey].expense += amt;
+            }
+          }
         });
 
         const compiled = Object.values(monthsMap).sort((a, b) => b.month.localeCompare(a.month));
@@ -60,8 +69,8 @@ export default function ReportsPage() {
     );
 
     const unsubCust = listenToCollection<any>(
-      "customers",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/contacts`,
+      [{ field: "khataId", op: "==", value: activeKhata.id }],
       (custData) => {
         setCustomers(custData);
       }
@@ -73,7 +82,7 @@ export default function ReportsPage() {
       unsubTx();
       unsubCust();
     };
-  }, [business]);
+  }, [user, activeKhata]);
 
   // Export functions (Pro only)
   const triggerCSVExport = (type: "customers" | "transactions") => {
@@ -84,18 +93,23 @@ export default function ReportsPage() {
 
     let csvContent = "";
     let fileName = "";
+    const ledgerName = activeKhata?.name || business?.businessName || "ledger";
 
     if (type === "customers") {
-      fileName = `${business?.businessName.replace(/\s+/g, "_")}_customers_ledger.csv`;
+      fileName = `${ledgerName.replace(/\s+/g, "_")}_customers_ledger.csv`;
       csvContent = "Customer Name,Phone,Email,Address,Total Credit (Udhar Given),Total Debit (Received),Outstanding Balance\n";
       customers.forEach(c => {
-        csvContent += `"${c.customerName}","${c.phone}","${c.email}","${c.address}",${c.totalCredit},${c.totalDebit},${c.balance}\n`;
+        const cName = c.name || c.customerName || "";
+        const cCredit = c.totalGave !== undefined ? c.totalGave : (c.totalCredit !== undefined ? c.totalCredit : 0);
+        const cDebit = c.totalGot !== undefined ? c.totalGot : (c.totalDebit !== undefined ? c.totalDebit : 0);
+        csvContent += `"${cName}","${c.phone || ""}","${c.email || ""}","${c.address || ""}",${cCredit},${cDebit},${c.balance || 0}\n`;
       });
     } else {
-      fileName = `${business?.businessName.replace(/\s+/g, "_")}_transactions_log.csv`;
+      fileName = `${ledgerName.replace(/\s+/g, "_")}_transactions_log.csv`;
       csvContent = "Transaction ID,Type,Amount (INR),Description,Date,Created At\n";
       transactions.forEach(t => {
-        csvContent += `"${t.transactionId}","${t.type}",${t.amount},"${t.description.replace(/"/g, '""')}","${t.date}","${t.createdAt}"\n`;
+        const mappedType = t.isUdhaar ? (t.isCredit ? "debit" : "credit") : (t.isCredit ? "income" : "expense");
+        csvContent += `"${t.id || t.transactionId}","${mappedType}",${t.amount},"${(t.description || "").replace(/"/g, '""')}","${t.date}","${t.createdAt || t.updatedAtClient || ""}"\n`;
       });
     }
 
@@ -112,10 +126,9 @@ export default function ReportsPage() {
 
   const triggerExcelMock = () => {
     if (!isPro) return;
-    // For local mockup evaluation, XLS can also be output as formatted HTML grid XML,
-    // here we output a simple Tab-separated spreadsheet value which Excel imports instantly.
+    const ledgerName = activeKhata?.name || business?.businessName || "ledger";
     let tsvContent = "FINVO BUSINESS LEDGER REPORT\n";
-    tsvContent += `Business: ${business?.businessName}\n`;
+    tsvContent += `Business Ledger: ${ledgerName}\n`;
     tsvContent += `Date Generated: ${new Date().toLocaleDateString()}\n\n`;
     tsvContent += "Month\tTotal Cash Sales (Income)\tTotal Operating Expenses\tNet Profit Margin\n";
     
@@ -128,7 +141,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `${business?.businessName.replace(/\s+/g, "_")}_financial_sheets.xls`);
+    link.setAttribute("download", `${ledgerName.replace(/\s+/g, "_")}_financial_sheets.xls`);
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
@@ -142,8 +155,12 @@ export default function ReportsPage() {
 
   // Calculations
   const totalDuesOut = customers.reduce((acc, c) => acc + Number(c.balance || 0), 0);
-  const totalExpense = transactions.filter(t => t.type === "expense").reduce((acc, t) => acc + Number(t.amount || 0), 0);
-  const totalIncome = transactions.filter(t => t.type === "income" || t.type === "debit").reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const totalExpense = transactions
+    .filter(t => !t.isUdhaar && !t.isCredit)
+    .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const totalIncome = transactions
+    .filter(t => t.isCredit)
+    .reduce((acc, t) => acc + Number(t.amount || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -239,20 +256,20 @@ export default function ReportsPage() {
       {/* Monthly Statements Breakdowns */}
       <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-sm">
         <h3 className="text-sm font-bold text-neutral-800 mb-6">Calendar Month Breakdown</h3>
-        {!business ? (
+        {!activeKhata ? (
           <div className="py-8 text-center max-w-sm mx-auto space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <h4 className="text-xs font-bold text-neutral-800">Business Profile Required</h4>
+            <h4 className="text-xs font-bold text-neutral-800">Ledger Book Required</h4>
             <p className="text-[10px] text-neutral-400 leading-normal">
-              Configure your business profile under settings to generate monthly ledger statements.
+              Select or configure a ledger book under settings/header to generate monthly reports.
             </p>
             <a
               href="/dashboard/settings"
               className="inline-flex h-8 px-4 items-center justify-center rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 text-[10px] font-semibold"
             >
-              Configure Business Settings
+              Configure Settings
             </a>
           </div>
         ) : loading ? (

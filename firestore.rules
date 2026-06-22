@@ -7,59 +7,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper: Validates user ownership on root documents (checks ownerUid or uid)
-    function isOwner(data) {
-      return isLoggedIn() && (data.ownerUid == request.auth.uid || data.uid == request.auth.uid);
-    }
-
-    // 1. Users collection (Only allow users to read/write their own document)
+    // Users collection and all its nested subcollections (khatas, contacts, transactions, notifications, auditLogs, aiInsights, etc.)
     match /users/{userId} {
       allow read, write: if isLoggedIn() && request.auth.uid == userId;
+      
+      match /{document=**} {
+        allow read, write: if isLoggedIn() && request.auth.uid == userId;
+      }
     }
 
-    // 2. Businesses collection
-    match /businesses/{businessId} {
-      allow read: if isLoggedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.uid == request.auth.uid);
-      allow write: if isLoggedIn() && (request.resource.data.ownerUid == request.auth.uid || request.resource.data.uid == request.auth.uid);
-    }
-
-    // 3. Customers collection
-    match /customers/{customerId} {
-      allow read, delete: if isLoggedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.uid == request.auth.uid);
-      allow create, update: if isLoggedIn() && (request.resource.data.ownerUid == request.auth.uid || request.resource.data.uid == request.auth.uid);
-    }
-
-    // 4. Transactions collection
-    match /transactions/{transactionId} {
-      allow read, delete: if isLoggedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.uid == request.auth.uid);
-      allow create, update: if isLoggedIn() && (request.resource.data.ownerUid == request.auth.uid || request.resource.data.uid == request.auth.uid);
-    }
-
-    // 5. Settings collection
-    match /settings/{settingsId} {
-      allow read: if isLoggedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.uid == request.auth.uid);
-      allow write: if isLoggedIn() && (request.resource.data.ownerUid == request.auth.uid || request.resource.data.uid == request.auth.uid);
-    }
-
-    // 6. Notifications collection
-    match /notifications/{notifId} {
-      allow read, update, delete: if isLoggedIn() && (resource.data.uid == request.auth.uid);
-      allow create: if isLoggedIn();
-    }
-
-    // 7. Audit Logs collection
-    match /auditLogs/{logId} {
-      allow read: if isLoggedIn() && (resource.data.uid == request.auth.uid);
-      allow create: if isLoggedIn() && (request.resource.data.uid == request.auth.uid);
-    }
-
-    // 8. AI Insights collection
-    match /aiInsights/{insightId} {
-      allow read: if isLoggedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.uid == request.auth.uid);
-      allow create, update, delete: if isLoggedIn();
-    }
-
-    // 9. Payments & Subscriptions
+    // Payments & Subscriptions (stored at root)
     match /payments/{payId} {
       allow read: if isLoggedIn() && (resource.data.uid == request.auth.uid);
       allow write: if isLoggedIn();
@@ -70,7 +27,7 @@ service cloud.firestore {
       allow write: if isLoggedIn();
     }
 
-    // 10. Fallback: Block all other database paths by default
+    // Fallback: Block all other database paths by default
     match /{document=**} {
       allow read, write: if false;
     }

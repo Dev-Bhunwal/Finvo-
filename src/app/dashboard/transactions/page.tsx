@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function TransactionsPage() {
-  const { user, business } = useAuth();
+  const { user, activeKhata } = useAuth();
   const isPro = user.subscriptionPlan === "pro" || user.subscriptionPlan === "admin";
 
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -48,7 +48,7 @@ export default function TransactionsPage() {
 
   // Load database
   useEffect(() => {
-    if (!business) {
+    if (!user || !activeKhata) {
       setLoading(false);
       return;
     }
@@ -56,16 +56,16 @@ export default function TransactionsPage() {
     setLoading(true);
 
     const unsubTx = listenToCollection<any>(
-      "transactions",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/khatas/${activeKhata.id}/transactions`,
+      [],
       (data) => {
         setTransactions(data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
       }
     );
 
     const unsubCust = listenToCollection<any>(
-      "customers",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/contacts`,
+      [{ field: "khataId", op: "==", value: activeKhata.id }],
       (data) => {
         setCustomers(data);
       }
@@ -77,11 +77,11 @@ export default function TransactionsPage() {
       unsubTx();
       unsubCust();
     };
-  }, [business]);
+  }, [user, activeKhata]);
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPro) return;
+    if (!isPro || !activeKhata) return;
 
     const amtNum = Number(amount);
     if (!amtNum || amtNum <= 0) {
@@ -95,30 +95,37 @@ export default function TransactionsPage() {
     }
 
     const transactionId = "tx_" + Math.random().toString(36).substring(2, 11);
+    const isGot = (txType === "debit" || txType === "income"); // true = Got (Received), false = Gave (Lent/Paid)
+    const isUdhaar = (txType === "credit" || txType === "debit");
+    const matchedCust = isUdhaar ? customers.find(c => c.id === customerId || c.customerId === customerId) : null;
+
     const newTx = {
+      id: transactionId,
       transactionId,
-      businessId: business.businessId,
-      ownerUid: user.uid,
-      customerId: (txType === "credit" || txType === "debit") ? customerId : "",
-      type: txType,
+      khataId: activeKhata.id,
+      name: isUdhaar ? (matchedCust?.name || matchedCust?.customerName || "Customer") : "Direct Shop Entry",
       amount: amtNum,
-      description: description || `${txType.toUpperCase()} entry`,
       date,
+      isCredit: isGot,
+      phone: isUdhaar ? (matchedCust?.phone || "") : "",
+      description: description || `${txType.toUpperCase()} entry`,
+      isCleared: !isUdhaar,
+      isUdhaar,
+      updatedAtClient: new Date().toISOString(),
       createdAt: new Date().toISOString()
     };
 
     // Safe DB insert triggers auto customer balance math
-    await insertDoc("transactions", transactionId, newTx);
-    await createAuditLog(user.uid, business.businessId, "CREATE_TRANSACTION", { transactionId, type: txType, amount: amtNum });
+    await insertDoc(`users/${user.uid}/khatas/${activeKhata.id}/transactions`, transactionId, newTx);
+    await createAuditLog(user.uid, activeKhata.id, "CREATE_TRANSACTION", { transactionId, type: txType, amount: amtNum });
     
     // Add real-time alerts for customer dues reminder
     if (txType === "credit") {
-      const custObj = customers.find(c => c.customerId === customerId);
-      if (custObj) {
+      if (matchedCust) {
         await createNotification(
           user.uid,
           "Ledger Outstanding Dues",
-          `Recorded a credit of ₹${amtNum.toLocaleString()} to "${custObj.customerName}". Outstanding balance increased.`,
+          `Recorded a credit of ₹${amtNum.toLocaleString()} to "${matchedCust.name || matchedCust.customerName}". Outstanding balance increased.`,
           "due_balance"
         );
       }
@@ -134,10 +141,11 @@ export default function TransactionsPage() {
   };
 
   const handleDeleteSubmit = async () => {
-    if (!isPro || !selectedTx) return;
+    if (!isPro || !selectedTx || !activeKhata) return;
 
-    await removeDoc("transactions", selectedTx.transactionId, business.businessId);
-    await createAuditLog(user.uid, business.businessId, "DELETE_TRANSACTION", { transactionId: selectedTx.transactionId, type: selectedTx.type, amount: selectedTx.amount });
+    const txId = selectedTx.id || selectedTx.transactionId;
+    await removeDoc(`users/${user.uid}/khatas/${activeKhata.id}/transactions`, txId, activeKhata.id);
+    await createAuditLog(user.uid, activeKhata.id, "DELETE_TRANSACTION", { transactionId: txId, type: selectedTx.type || "unknown", amount: selectedTx.amount });
     
     setSelectedTx(null);
     setShowDeleteModal(false);
@@ -145,8 +153,18 @@ export default function TransactionsPage() {
 
   // Filter computations
   const filteredTransactions = transactions.filter(t => {
-    const matchesSearch = t.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = typeFilter === "all" || t.type === typeFilter;
+    const desc = t.description || "";
+    const matchesSearch = desc.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    // Map fields back to UI types
+    let txTypeStr = "";
+    if (t.isUdhaar) {
+      txTypeStr = t.isCredit ? "debit" : "credit";
+    } else {
+      txTypeStr = t.isCredit ? "income" : "expense";
+    }
+
+    const matchesType = typeFilter === "all" || txTypeStr === typeFilter;
     return matchesSearch && matchesType;
   });
 
@@ -220,23 +238,16 @@ export default function TransactionsPage() {
           </div>
         </div>
       )}
-
       {/* Transactions list */}
-      {!business ? (
+      {!activeKhata ? (
         <div className="bg-white border border-neutral-200/80 rounded-3xl p-12 text-center max-w-md mx-auto space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h3 className="text-sm font-bold text-neutral-800">Business Profile Required</h3>
+          <h3 className="text-sm font-bold text-neutral-800">Ledger Book Required</h3>
           <p className="text-xs text-neutral-400 leading-normal">
-            Please configure your business profile first to enable transaction log sheets.
+            Please configure or select a ledger book first to enable transaction log sheets.
           </p>
-          <a
-            href="/dashboard/settings"
-            className="inline-flex h-9 px-5 items-center justify-center rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 text-xs font-semibold"
-          >
-            Configure Business Settings
-          </a>
         </div>
       ) : loading ? (
         <div className="h-40 flex items-center justify-center">
@@ -262,23 +273,34 @@ export default function TransactionsPage() {
               </thead>
               <tbody className="divide-y divide-neutral-100 font-medium">
                 {filteredTransactions.map((tx) => {
-                  const relativeCust = customers.find(c => c.customerId === tx.customerId);
+                  const relativeCust = customers.find(c => c.id === tx.customerId || c.customerId === tx.customerId);
+                  const txKey = tx.id || tx.transactionId;
+                  
+                  // Map fields back to UI types
+                  let mappedType = "";
+                  if (tx.isUdhaar) {
+                    mappedType = tx.isCredit ? "debit" : "credit";
+                  } else {
+                    mappedType = tx.isCredit ? "income" : "expense";
+                  }
                   
                   let badgeStyle = "bg-neutral-100 text-neutral-700";
-                  if (tx.type === "credit") badgeStyle = "bg-amber-50 border border-amber-200 text-amber-800";
-                  if (tx.type === "debit") badgeStyle = "bg-emerald-50 border border-emerald-200 text-emerald-800";
-                  if (tx.type === "income") badgeStyle = "bg-emerald-50 border border-emerald-200 text-emerald-800";
-                  if (tx.type === "expense") badgeStyle = "bg-rose-50 border border-rose-200 text-rose-800";
+                  if (mappedType === "credit") badgeStyle = "bg-amber-50 border border-amber-200 text-amber-800";
+                  if (mappedType === "debit") badgeStyle = "bg-emerald-50 border border-emerald-200 text-emerald-800";
+                  if (mappedType === "income") badgeStyle = "bg-emerald-50 border border-emerald-200 text-emerald-800";
+                  if (mappedType === "expense") badgeStyle = "bg-rose-50 border border-rose-200 text-rose-800";
+
+                  const displayCustName = relativeCust ? (relativeCust.name || relativeCust.customerName) : (tx.isUdhaar ? tx.name : null);
 
                   return (
-                    <tr key={tx.transactionId} className="hover:bg-neutral-50/50">
+                    <tr key={txKey} className="hover:bg-neutral-50/50">
                       <td className="p-4">
                         <span className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${badgeStyle}`}>
-                          {tx.type}
+                          {mappedType}
                         </span>
                       </td>
                       <td className="p-4 text-neutral-800 font-bold">
-                        {relativeCust ? relativeCust.customerName : <span className="text-neutral-400">— Direct Shop</span>}
+                        {displayCustName ? displayCustName : <span className="text-neutral-400">— Direct Shop</span>}
                       </td>
                       <td className="p-4 text-neutral-600 max-w-[200px] truncate">{tx.description}</td>
                       <td className="p-4 text-neutral-500">
@@ -288,7 +310,7 @@ export default function TransactionsPage() {
                         </div>
                       </td>
                       <td className={`p-4 text-right font-bold text-sm ${
-                        tx.type === "income" || tx.type === "debit" ? "text-emerald-600" : "text-neutral-900"
+                        mappedType === "income" || mappedType === "debit" ? "text-emerald-600" : "text-neutral-900"
                       }`}>
                         ₹{Number(tx.amount).toLocaleString()}
                       </td>
@@ -356,11 +378,14 @@ export default function TransactionsPage() {
                     className="w-full px-3.5 py-2 text-xs border border-neutral-200 rounded-xl focus:outline-none focus:border-neutral-950 font-medium"
                   >
                     <option value="">-- Select Customer Ledger --</option>
-                    {customers.map((c) => (
-                      <option key={c.customerId} value={c.customerId}>
-                        {c.customerName} ({c.phone})
-                      </option>
-                    ))}
+                    {customers.map((c) => {
+                      const cId = c.id || c.customerId;
+                      return (
+                        <option key={cId} value={cId}>
+                          {c.name || c.customerName} ({c.phone})
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               )}

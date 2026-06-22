@@ -42,37 +42,31 @@ export default function SettingsPage() {
 
   // Load configuration settings
   useEffect(() => {
-    if (!business) {
+    if (!user || !user.profile) {
       setLoading(false);
       return;
     }
     setLoading(true);
 
-    // Seed defaults
-    setBizName(business.businessName);
-    setAddress(business.address || "");
-    setGstNum(business.gstNumber || "");
+    const profile = user.profile;
+    setBizName(profile.businessName || "DarkMatter");
+    setAddress(profile.address || "");
+    setGstNum(profile.gstNumber || "");
+    setCurrency(profile.currency || "INR");
+    setLanguage(profile.language || "English");
 
-    const unsub = listenToCollection<any>(
-      "settings",
-      [{ field: "businessId", op: "==", value: business.businessId }],
-      (data) => {
-        if (data && data.length > 0) {
-          const s = data[0];
-          setCurrency(s.currency || "INR");
-          setLanguage(s.language || "English");
-          if (s.notificationPreferences) {
-            setWhatsapp(!!s.notificationPreferences.whatsapp);
-            setEmailNotif(!!s.notificationPreferences.email);
-            setSmsNotif(!!s.notificationPreferences.sms);
-          }
-        }
-        setLoading(false);
-      }
-    );
+    if (profile.notificationPreferences) {
+      setWhatsapp(!!profile.notificationPreferences.whatsapp);
+      setEmailNotif(!!profile.notificationPreferences.email);
+      setSmsNotif(!!profile.notificationPreferences.sms);
+    } else {
+      setWhatsapp(true);
+      setEmailNotif(true);
+      setSmsNotif(false);
+    }
 
-    return () => unsub();
-  }, [business]);
+    setLoading(false);
+  }, [user]);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,67 +74,31 @@ export default function SettingsPage() {
     setSaving(true);
 
     try {
-      if (business) {
-        // Update existing business document
-        await updateDoc("businesses", business.businessId, {
-          businessName: bizName,
-          address,
-          gstNumber: gstNum
-        });
+      const updatedProfile = {
+        ...user.profile,
+        businessName: bizName,
+        address,
+        gstNumber: gstNum,
+        currency,
+        language,
+        notificationPreferences: {
+          whatsapp,
+          email: emailNotif,
+          sms: smsNotif
+        }
+      };
 
-        // Update settings document
-        const settingsId = business.businessId;
-        await updateDoc("settings", settingsId, {
-          currency,
-          language,
-          notificationPreferences: {
-            whatsapp,
-            email: emailNotif,
-            sms: smsNotif
-          }
-        });
+      // Save to user profile document /users/{userId}
+      await updateDoc("users", user.uid, {
+        profile: updatedProfile
+      });
 
-        await refreshBusiness();
+      await refreshBusiness();
 
-        await createAuditLog(user.uid, business.businessId, "SETTINGS_UPDATE", { bizName, currency, language });
-        await createNotification(user.uid, "Settings Saved", "Your shop settings and contact choices have been updated.", "announcement");
-        
-        alert("Settings saved successfully!");
-      } else {
-        // Create new business profile!
-        const bizId = "biz_" + Math.random().toString(36).substring(2, 11);
-        const newBiz = {
-          businessId: bizId,
-          ownerUid: user.uid,
-          businessName: bizName || "My Shop",
-          businessType: "General Retail",
-          address: address || "Not configured",
-          gstNumber: gstNum || "",
-          createdAt: new Date().toISOString()
-        };
-        await insertDoc("businesses", bizId, newBiz);
-
-        // Create new settings document
-        await insertDoc("settings", bizId, {
-          settingsId: bizId,
-          businessId: bizId,
-          ownerUid: user.uid,
-          currency,
-          language,
-          notificationPreferences: {
-            whatsapp,
-            email: emailNotif,
-            sms: smsNotif
-          }
-        });
-
-        await refreshBusiness();
-
-        await createAuditLog(user.uid, bizId, "SETTINGS_CREATE", { bizName, currency, language });
-        await createNotification(user.uid, "Business Configured", "Your business profile has been initialized.", "announcement");
-        
-        alert("Business profile created successfully!");
-      }
+      await createAuditLog(user.uid, "none", "SETTINGS_UPDATE", { bizName, currency, language });
+      await createNotification(user.uid, "Settings Saved", "Your shop settings and contact choices have been updated.", "announcement");
+      
+      alert("Settings saved successfully!");
     } catch (e) {
       console.error(e);
       alert("Failed to save settings: " + (e as Error).message);
@@ -186,11 +144,18 @@ export default function SettingsPage() {
         // Upgrade user status profile
         await updateDoc("users", user.uid, {
           subscriptionPlan: "pro",
-          subscriptionStatus: "active"
+          subscriptionStatus: "active",
+          isPremium: true,
+          currentTier: "Premium",
+          profile: {
+            ...user.profile,
+            isPremium: true,
+            currentTier: "Premium"
+          }
         });
 
         // Audit & notifications
-        await createAuditLog(user.uid, business?.businessId || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
+        await createAuditLog(user.uid, activeKhata?.id || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
         await createNotification(
           user.uid,
           "Pro Membership Unlocked",

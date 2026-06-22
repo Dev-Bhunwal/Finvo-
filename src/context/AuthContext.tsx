@@ -25,6 +25,11 @@ interface AuthContextType {
   isSimulated: boolean;
   notifications: any[];
   unreadCount: number;
+  khatas: any[];
+  activeKhata: any | null;
+  changeActiveKhata: (khata: any) => void;
+  refreshKhatas: () => Promise<void>;
+  createKhata: (name: string, desc?: string) => Promise<void>;
   changeUserSimulated: (role: "free" | "pro" | "admin") => void;
   signInWithGoogle: () => Promise<void>;
   signInWithPhoneMock: (phone: string) => Promise<void>;
@@ -40,11 +45,82 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<any | null>(null);
   const [business, setBusiness] = useState<any | null>(null);
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [khatas, setKhatas] = useState<any[]>([]);
+  const [activeKhata, setActiveKhataState] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSimulated, setIsSimulated] = useState(!isFirebaseConfigured);
 
   // Unread count calculated reactively
   const unreadCount = notifications.filter(n => !n.read).length;
+
+  const changeActiveKhata = (khata: any) => {
+    console.log("[AuthContext] Changing active khata:", khata);
+    setActiveKhataState(khata);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(`finvo_active_khata_id_${user?.uid}`, khata.id);
+    }
+  };
+
+  const loadKhatasForUser = async (userId: string, defaultName?: string) => {
+    console.log("[AuthContext] Loading Khatas for userId:", userId);
+    try {
+      const path = `users/${userId}/khatas`;
+      const list = await fetchCollection<any>(path);
+      console.log("[AuthContext] Fetched Khatas list:", list);
+      
+      setKhatas(list);
+
+      if (list.length > 0) {
+        let savedKhataId = null;
+        if (typeof window !== "undefined") {
+          savedKhataId = localStorage.getItem(`finvo_active_khata_id_${userId}`);
+        }
+        const savedKhata = list.find((k: any) => k.id === savedKhataId || k.khataId === savedKhataId);
+        setActiveKhataState(savedKhata || list[0]);
+      } else {
+        // Seed default Khata
+        const defaultKhataId = "khata_" + Math.random().toString(36).substring(2, 11);
+        const defaultKhata = {
+          id: defaultKhataId,
+          khataId: defaultKhataId,
+          userId: userId,
+          name: defaultName || "General Store",
+          description: "Primary Ledger Book",
+          createdAt: new Date().toISOString(),
+          updatedAtClient: new Date().toISOString()
+        };
+        await insertDoc(`users/${userId}/khatas`, defaultKhataId, defaultKhata);
+        console.log("[AuthContext] Seeded default Khata:", defaultKhata);
+        setKhatas([defaultKhata]);
+        setActiveKhataState(defaultKhata);
+      }
+    } catch (e) {
+      console.error("[AuthContext] Error loading Khatas:", e);
+    }
+  };
+
+  const refreshKhatas = async () => {
+    if (user) {
+      await loadKhatasForUser(user.uid, user.profile?.businessName);
+    }
+  };
+
+  const createKhata = async (name: string, desc?: string) => {
+    if (!user) return;
+    const khataId = "khata_" + Math.random().toString(36).substring(2, 11);
+    const newKhata = {
+      id: khataId,
+      khataId,
+      userId: user.uid,
+      name,
+      description: desc || "Ledger Book",
+      createdAt: new Date().toISOString(),
+      updatedAtClient: new Date().toISOString()
+    };
+    await insertDoc(`users/${user.uid}/khatas`, khataId, newKhata);
+    await createAuditLog(user.uid, khataId, "CREATE_KHATA", { name });
+    await refreshKhatas();
+  };
 
   // Initialize and listen to active auth session
   useEffect(() => {
@@ -54,7 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const unsubAuth = onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
         try {
           if (fbUser) {
-            // Fetch or Create user profile in Firestore directly by ID
+            console.log("[AuthContext] Firebase logged in:", fbUser.uid);
             let userProfile = await fetchDocById<any>("users", fbUser.uid);
 
             if (!userProfile) {
@@ -67,64 +143,75 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 profileImage: fbUser.photoURL || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
                 subscriptionPlan: "free",
                 subscriptionStatus: "active",
+                isPremium: false,
+                currentTier: "Free Trial",
+                profile: {
+                  businessName: "DarkMatter",
+                  ownerName: fbUser.displayName || "Admin",
+                  phoneNumber: fbUser.phoneNumber || "+91 00000 00000",
+                  registrationDate: new Date().toISOString(),
+                  isPremium: false,
+                  currentTier: "Free Trial"
+                },
                 createdAt: new Date().toISOString(),
                 lastLogin: new Date().toISOString()
               };
               await insertDoc("users", fbUser.uid, userProfile);
-              
-              // Seed a default business for them
-              const bizId = "biz_" + Math.random().toString(36).substring(2, 11);
-              const defaultBiz = {
-                businessId: bizId,
-                ownerUid: fbUser.uid,
-                businessName: "My Shop",
-                businessType: "General Retail",
-                address: "Not configured",
-                createdAt: new Date().toISOString()
-              };
-              await insertDoc("businesses", bizId, defaultBiz);
-              
-              // Seed initial settings
-              const settingsId = bizId;
-              await insertDoc("settings", settingsId, {
-                settingsId,
-                businessId: bizId,
-                ownerUid: fbUser.uid,
-                currency: "INR",
-                language: "English",
-                notificationPreferences: { whatsapp: true, email: true, sms: false }
-              });
             }
 
-            setUser(userProfile);
-            setIsSimulated(false);
-            await loadBusinessForUser(fbUser.uid);
+            // Sync user profile fields
+            const profile = userProfile.profile || {};
+            const plan = userProfile.subscriptionPlan || (profile.isPremium ? "pro" : "free");
             
-            // Setup real-time notifications for user
+            setUser({
+              ...userProfile,
+              subscriptionPlan: plan
+            });
+            setIsSimulated(false);
+
+            // Construct business object dynamically
+            const bizObj = {
+              businessId: fbUser.uid,
+              businessName: profile.businessName || userProfile.businessName || "DarkMatter",
+              businessType: profile.currentTier || "Free Trial",
+              address: profile.address || "Not configured",
+              gstNumber: profile.gstNumber || "",
+              ownerName: profile.ownerName || "Admin",
+              phoneNumber: profile.phoneNumber || ""
+            };
+            setBusiness(bizObj);
+
+            // Load user's khatas
+            await loadKhatasForUser(fbUser.uid, bizObj.businessName);
+
+            // Setup real-time notifications scoped to users/{userId}/notifications
             unsubscribeNotif = listenToCollection<any>(
-              "notifications",
-              [{ field: "uid", op: "==", value: fbUser.uid }],
+              `users/${fbUser.uid}/notifications`,
+              [],
               (data) => {
                 setNotifications(data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
               }
             );
 
-            await createAuditLog(fbUser.uid, userProfile.businessId || "unknown", "LOGIN", { method: "Google" });
+            await createAuditLog(fbUser.uid, "none", "LOGIN", { method: "Google" });
           } else {
-            // Clear
+            // Signed out
             setUser(null);
             setBusiness(null);
+            setKhatas([]);
+            setActiveKhataState(null);
             setNotifications([]);
-            setIsSimulated(true); // Fallback to simulation mode if signed out
-            loadSimulatedUser("free");
+            setIsSimulated(true);
+            await loadSimulatedUser("free");
           }
         } catch (error) {
-          console.error("Auth state transition error:", error);
-          alert("Firebase Access Error: Your Firestore database security rules may be blocking reads or writes. Details: " + (error as Error).message);
+          console.error("[AuthContext] Auth transition error:", error);
+          alert("Firebase Access Error: " + (error as Error).message);
           
-          // Fallback to simulation mode so dashboard remains interactive
           setUser(null);
           setBusiness(null);
+          setKhatas([]);
+          setActiveKhataState(null);
           setNotifications([]);
           setIsSimulated(true);
           await loadSimulatedUser("free");
@@ -139,24 +226,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     } else {
       // Local Storage simulation initialization
-      loadSimulatedUser("free");
-      setLoading(false);
+      loadSimulatedUser("free").then(() => setLoading(false));
     }
   }, []);
 
   // Set simulated user from local storage
   const loadSimulatedUser = async (plan: "free" | "pro" | "admin") => {
     const roleUid = plan === "free" ? "mock_user_free" : plan === "pro" ? "mock_user_pro" : "mock_user_admin";
-    const profile = await fetchDocById<any>("users", roleUid);
+    const userProfile = await fetchDocById<any>("users", roleUid);
 
-    if (profile) {
-      setUser(profile);
-      await loadBusinessForUser(roleUid);
+    if (userProfile) {
+      setUser(userProfile);
+      
+      const profile = userProfile.profile || {};
+      const bizObj = {
+        businessId: roleUid,
+        businessName: profile.businessName || "DarkMatter",
+        businessType: profile.currentTier || "Free Trial",
+        address: profile.address || "Not configured",
+        gstNumber: profile.gstNumber || "",
+        ownerName: profile.ownerName || "Admin",
+        phoneNumber: profile.phoneNumber || ""
+      };
+      setBusiness(bizObj);
 
-      // Listen to notification simulator
+      await loadKhatasForUser(roleUid, bizObj.businessName);
+
+      // Listen to simulated notifications scoped to users/{userId}/notifications
       listenToCollection<any>(
-        "notifications",
-        [{ field: "uid", op: "==", value: roleUid }],
+        `users/${roleUid}/notifications`,
+        [],
         (data) => {
           setNotifications(data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
         }
@@ -164,49 +263,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const loadBusinessForUser = async (uid: string) => {
-    console.log("[AuthContext] Loading business for UID:", uid);
-    try {
-      // 1. Try querying by ownerUid
-      let bizList = await fetchCollection<any>("businesses", [{ field: "ownerUid", op: "==", value: uid }]);
-      console.log("[AuthContext] Fetched businesses by ownerUid:", bizList);
-
-      // 2. If empty, try querying by uid field
-      if (!bizList || bizList.length === 0) {
-        bizList = await fetchCollection<any>("businesses", [{ field: "uid", op: "==", value: uid }]);
-        console.log("[AuthContext] Fetched businesses by uid:", bizList);
-      }
-
-      // 3. If still empty, try fetching directly by user ID as document ID
-      if (!bizList || bizList.length === 0) {
-        const directBiz = await fetchDocById<any>("businesses", uid);
-        console.log("[AuthContext] Fetched business directly by doc ID:", directBiz);
-        if (directBiz) {
-          bizList = [directBiz];
-        }
-      }
-
-      if (bizList && bizList.length > 0) {
-        const biz = bizList[0];
-        // Ensure businessId is populated
-        if (!biz.businessId) {
-          biz.businessId = biz.id || uid;
-        }
-        console.log("[AuthContext] Setting active business:", biz);
-        setBusiness(biz);
-      } else {
-        console.log("[AuthContext] No business found for user:", uid);
-        setBusiness(null);
-      }
-    } catch (error) {
-      console.error("[AuthContext] Error loading business for user:", error);
-      setBusiness(null);
-    }
-  };
-
   const refreshBusiness = async () => {
     if (user) {
-      await loadBusinessForUser(user.uid);
+      const userProfile = await fetchDocById<any>("users", user.uid);
+      if (userProfile) {
+        setUser(userProfile);
+        const profile = userProfile.profile || {};
+        const bizObj = {
+          businessId: userProfile.uid,
+          businessName: profile.businessName || userProfile.businessName || "DarkMatter",
+          businessType: profile.currentTier || "Free Trial",
+          address: profile.address || "Not configured",
+          gstNumber: profile.gstNumber || "",
+          ownerName: profile.ownerName || "Admin",
+          phoneNumber: profile.phoneNumber || ""
+        };
+        setBusiness(bizObj);
+        await loadKhatasForUser(userProfile.uid, profile.businessName);
+      }
     }
   };
 
@@ -216,21 +290,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } else {
-      // Simulation login defaults to Pro
       await loadSimulatedUser("pro");
       if (user) {
-        await createAuditLog(user.uid, business?.businessId || "biz_vikram_apparel", "LOGIN", { method: "Google (Simulated)" });
+        await createAuditLog(user.uid, "none", "LOGIN", { method: "Google (Simulated)" });
       }
     }
   };
 
   // OTP Phone Sign in
   const signInWithPhoneMock = async (phone: string) => {
-    // Simulated OTP authentication logic
     if (isFirebaseConfigured && auth) {
       alert("Real Phone Authentication requires recaptcha setup. Fallbacking to standard Login.");
     } else {
-      // Simulates matching store owners or creating a default free account
       await loadSimulatedUser("free");
       alert(`OTP verification sent and approved successfully for ${phone}!`);
     }
@@ -249,6 +320,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else {
       setUser(null);
       setBusiness(null);
+      setKhatas([]);
+      setActiveKhataState(null);
       setNotifications([]);
       loadSimulatedUser("free");
     }
@@ -263,14 +336,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (idx >= 0) {
         list[idx].read = true;
         localStorage.setItem(key, JSON.stringify(list));
-        // Trigger listeners
         const CustomEvent = new Event("finvo_db_change");
         window.dispatchEvent(CustomEvent);
       }
     } else {
-      // Real firebase update
       const { updateDoc: updateDBDoc } = await import("@/lib/db");
-      await updateDBDoc("notifications", notifId, { read: true });
+      await updateDBDoc(`users/${user.uid}/notifications`, notifId, { read: true });
     }
   };
 
@@ -280,8 +351,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     for (const u of allUsers) {
       await createNotification(u.uid, title, message, type);
     }
-    if (user && business) {
-      await createAuditLog(user.uid, business.businessId, "SETTINGS_UPDATE", { broadcast: title });
+    if (user && activeKhata) {
+      await createAuditLog(user.uid, activeKhata.id, "SETTINGS_UPDATE", { broadcast: title });
     }
   };
 
@@ -294,6 +365,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isSimulated,
         notifications,
         unreadCount,
+        khatas,
+        activeKhata,
+        changeActiveKhata,
+        refreshKhatas,
+        createKhata,
         changeUserSimulated,
         signInWithGoogle,
         signInWithPhoneMock,

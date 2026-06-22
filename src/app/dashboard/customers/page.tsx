@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function CustomersPage() {
-  const { user, business } = useAuth();
+  const { user, activeKhata } = useAuth();
   const isPro = user.subscriptionPlan === "pro" || user.subscriptionPlan === "admin";
 
   const [customers, setCustomers] = useState<any[]>([]);
@@ -45,17 +45,23 @@ export default function CustomersPage() {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
 
+  // Helper to construct contact ID
+  const getContactId = (khataId: string, nameStr: string) => {
+    const normalized = nameStr.trim().replace(/\//g, '_').toLowerCase();
+    return `${khataId}__${normalized}`;
+  };
+
   // Subscriptions to database
   useEffect(() => {
-    if (!business) {
+    if (!user || !activeKhata) {
       setLoading(false);
       return;
     }
 
     setLoading(true);
     const unsub = listenToCollection<any>(
-      "customers",
-      [{ field: "businessId", op: "==", value: business.businessId }],
+      `users/${user.uid}/contacts`,
+      [{ field: "khataId", op: "==", value: activeKhata.id }],
       (data) => {
         setCustomers(data);
         setLoading(false);
@@ -63,34 +69,37 @@ export default function CustomersPage() {
     );
 
     return () => unsub();
-  }, [business]);
+  }, [user, activeKhata]);
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPro) return; // Guard
+    if (!isPro || !activeKhata) return; // Guard
 
     if (!name || !phone) {
       alert("Name and Phone are required.");
       return;
     }
 
-    const customerId = "cust_" + Math.random().toString(36).substring(2, 11);
+    const contactId = getContactId(activeKhata.id, name);
     const newCust = {
-      customerId,
-      businessId: business.businessId,
-      ownerUid: user.uid,
-      customerName: name,
+      id: contactId,
+      customerId: contactId,
+      khataId: activeKhata.id,
+      name,
+      customerName: name, // for backward compatibility
       phone,
       email: email || "",
       address: address || "",
-      totalCredit: 0,
-      totalDebit: 0,
       balance: 0,
-      createdAt: new Date().toISOString()
+      totalGot: 0,
+      totalGave: 0,
+      hasUnsettledUdhaar: false,
+      lastTransaction: new Date().toISOString(),
+      updatedAtClient: new Date().toISOString()
     };
 
-    await insertDoc("customers", customerId, newCust);
-    await createAuditLog(user.uid, business.businessId, "CREATE_CUSTOMER", { customerName: name, phone });
+    await insertDoc(`users/${user.uid}/contacts`, contactId, newCust);
+    await createAuditLog(user.uid, activeKhata.id, "CREATE_CUSTOMER", { customerName: name, phone });
     await createNotification(user.uid, "Customer Added", `Customer "${name}" has been added to your ledger list.`, "announcement");
     
     // Clear
@@ -103,17 +112,20 @@ export default function CustomersPage() {
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPro || !selectedCust) return;
+    if (!isPro || !selectedCust || !activeKhata) return;
 
+    const contactId = selectedCust.id || selectedCust.customerId;
     const updated = {
+      name,
       customerName: name,
       phone,
       email,
-      address
+      address,
+      updatedAtClient: new Date().toISOString()
     };
 
-    await updateDoc("customers", selectedCust.customerId, updated);
-    await createAuditLog(user.uid, business.businessId, "UPDATE_CUSTOMER", { customerId: selectedCust.customerId, customerName: name });
+    await updateDoc(`users/${user.uid}/contacts`, contactId, updated);
+    await createAuditLog(user.uid, activeKhata.id, "UPDATE_CUSTOMER", { customerId: contactId, customerName: name });
     
     // Clear
     setSelectedCust(null);
@@ -121,10 +133,11 @@ export default function CustomersPage() {
   };
 
   const handleDeleteSubmit = async () => {
-    if (!isPro || !selectedCust) return;
+    if (!isPro || !selectedCust || !activeKhata) return;
 
-    await removeDoc("customers", selectedCust.customerId);
-    await createAuditLog(user.uid, business.businessId, "DELETE_CUSTOMER", { customerId: selectedCust.customerId, customerName: selectedCust.customerName });
+    const contactId = selectedCust.id || selectedCust.customerId;
+    await removeDoc(`users/${user.uid}/contacts`, contactId);
+    await createAuditLog(user.uid, activeKhata.id, "DELETE_CUSTOMER", { customerId: contactId, customerName: selectedCust.name || selectedCust.customerName });
     
     setSelectedCust(null);
     setShowDeleteModal(false);
@@ -132,8 +145,8 @@ export default function CustomersPage() {
 
   const openEdit = (c: any) => {
     setSelectedCust(c);
-    setName(c.customerName);
-    setPhone(c.phone);
+    setName(c.name || c.customerName || "");
+    setPhone(c.phone || "");
     setEmail(c.email || "");
     setAddress(c.address || "");
     setShowEditModal(true);
@@ -146,9 +159,10 @@ export default function CustomersPage() {
 
   // Filter computation
   const filteredCustomers = customers.filter(c => {
+    const cName = c.name || c.customerName || "";
     const matchesSearch = 
-      c.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.phone.includes(searchQuery);
+      cName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (c.phone && c.phone.includes(searchQuery));
 
     const bal = Number(c.balance || 0);
     const matchesStatus = 
@@ -231,21 +245,15 @@ export default function CustomersPage() {
       )}
 
       {/* Customers Table */}
-      {!business ? (
+      {!activeKhata ? (
         <div className="bg-white border border-neutral-200/80 rounded-3xl p-12 text-center max-w-md mx-auto space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h3 className="text-sm font-bold text-neutral-800">Business Profile Required</h3>
+          <h3 className="text-sm font-bold text-neutral-800">Ledger Book Required</h3>
           <p className="text-xs text-neutral-400 leading-normal">
-            You need to set up your business details before creating customer ledgers.
+            You need to set up or select a ledger book before viewing customer accounts.
           </p>
-          <a
-            href="/dashboard/settings"
-            className="inline-flex h-9 px-5 items-center justify-center rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 text-xs font-semibold"
-          >
-            Configure Business Settings
-          </a>
         </div>
       ) : loading ? (
         <div className="h-40 flex items-center justify-center">
@@ -263,8 +271,8 @@ export default function CustomersPage() {
                 <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-400 font-bold">
                   <th className="p-4">Customer Details</th>
                   <th className="p-4">Mobile & Location</th>
-                  <th className="p-4 text-right">Credit (Given)</th>
-                  <th className="p-4 text-right">Debit (Recv)</th>
+                  <th className="p-4 text-right">Credit (Gave)</th>
+                  <th className="p-4 text-right">Debit (Got)</th>
                   <th className="p-4 text-right">Net Balance</th>
                   <th className="p-4 text-center">Actions</th>
                 </tr>
@@ -272,18 +280,19 @@ export default function CustomersPage() {
               <tbody className="divide-y divide-neutral-100 font-medium">
                 {filteredCustomers.map((c) => {
                   const bal = Number(c.balance || 0);
+                  const custKey = c.id || c.customerId;
                   return (
-                    <tr key={c.customerId} className="hover:bg-neutral-50/50">
+                    <tr key={custKey} className="hover:bg-neutral-50/50">
                       <td className="p-4">
-                        <div className="font-bold text-neutral-950">{c.customerName}</div>
+                        <div className="font-bold text-neutral-950">{c.name || c.customerName}</div>
                         <div className="text-[10px] text-neutral-400 truncate max-w-[140px]">{c.email || "No email"}</div>
                       </td>
                       <td className="p-4 text-neutral-600">
                         <div>{c.phone}</div>
                         <div className="text-[10px] text-neutral-400 truncate max-w-[180px]">{c.address || "No address"}</div>
                       </td>
-                      <td className="p-4 text-right text-neutral-500">₹{c.totalCredit.toLocaleString()}</td>
-                      <td className="p-4 text-right text-neutral-500">₹{c.totalDebit.toLocaleString()}</td>
+                      <td className="p-4 text-right text-neutral-500">₹{(c.totalGave || c.totalCredit || 0).toLocaleString()}</td>
+                      <td className="p-4 text-right text-neutral-500">₹{(c.totalGot || c.totalDebit || 0).toLocaleString()}</td>
                       <td className={`p-4 text-right font-bold ${bal > 0 ? "text-amber-600" : "text-emerald-600"}`}>
                         {bal > 0 ? `₹${bal.toLocaleString()} Due` : "Settled"}
                       </td>
