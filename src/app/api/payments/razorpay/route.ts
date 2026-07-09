@@ -1,26 +1,40 @@
 import { NextResponse } from "next/server";
+import Razorpay from "razorpay";
 
 export async function POST(req: Request) {
   try {
     const { amount, currency, plan } = await req.json();
     
-    // Simulate Razorpay order creation response payload
-    const mockOrder = {
-      id: "order_" + Math.random().toString(36).substring(2, 11),
-      entity: "order",
-      amount: amount || 49900, // paise
-      amount_paid: 0,
-      amount_due: amount || 49900,
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (!keyId || !keySecret) {
+      return NextResponse.json(
+        { error: "Razorpay credentials are not configured" },
+        { status: 500 }
+      );
+    }
+
+    const razorpay = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
+
+    const orderAmount = amount || 49900; // default 499 INR in paise (₹499)
+
+    const order = await razorpay.orders.create({
+      amount: orderAmount,
       currency: currency || "INR",
       receipt: "receipt_" + Math.random().toString(36).substring(2, 8),
-      status: "created",
-      attempts: 0,
-      notes: { plan: plan || "pro" },
-      created_at: Math.floor(Date.now() / 1000)
-    };
+      notes: { plan: plan || "pro" }
+    });
 
-    return NextResponse.json(mockOrder);
-  } catch (error) {
-    return NextResponse.json({ error: "Invalid payment payload" }, { status: 400 });
+    return NextResponse.json(order);
+  } catch (error: any) {
+    console.error("Razorpay order creation error:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to create Razorpay order" },
+      { status: 500 }
+    );
   }
 }

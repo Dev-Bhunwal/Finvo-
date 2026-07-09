@@ -107,70 +107,142 @@ export default function SettingsPage() {
     }
   };
 
-  // Razorpay Payment Simulation
-  const handleUpgradePayment = async (status: "success" | "failed") => {
+  // Real Razorpay Checkout flow wired to the backend order + verify routes
+  const loadRazorpayScript = () => {
+    return new Promise<boolean>((resolve) => {
+      if (typeof window !== "undefined" && (window as any).Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handleUpgradePayment = async () => {
     if (!user) return;
     setPaying(true);
 
-    setTimeout(async () => {
-      if (status === "success") {
-        const paymentId = "pay_" + Math.random().toString(36).substring(2, 11);
-        const subId = "sub_" + Math.random().toString(36).substring(2, 11);
-
-        const newPayment = {
-          paymentId,
-          uid: user.uid,
-          plan: "pro",
-          amount: 499,
-          currency: "INR",
-          status: "success",
-          createdAt: new Date().toISOString()
-        };
-
-        const newSub = {
-          subscriptionId: subId,
-          uid: user.uid,
-          plan: "pro",
-          status: "active",
-          startDate: new Date().toISOString(),
-          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year
-          paymentId
-        };
-
-        // Write documents
-        await insertDoc("payments", paymentId, newPayment);
-        await insertDoc("subscriptions", subId, newSub);
-
-        // Upgrade user status profile
-        await updateDoc("users", user.uid, {
-          subscriptionPlan: "pro",
-          subscriptionStatus: "active",
-          isPremium: true,
-          currentTier: "Premium",
-          profile: {
-            ...user.profile,
-            isPremium: true,
-            currentTier: "Premium"
-          }
-        });
-
-        // Audit & notifications
-        await createAuditLog(user.uid, activeKhata?.id || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
-        await createNotification(
-          user.uid,
-          "Pro Membership Unlocked",
-          "Success! Your business profile has been upgraded to Pro. Enjoy full web workspace database controls.",
-          "security"
-        );
-
-        alert("Payment Successful! Your workspace has been upgraded to Pro. Please wait for page reload.");
-        window.location.reload();
-      } else {
-        alert("Payment Verification Failed. Please check your simulated bank balance and try again.");
+    try {
+      // 1. Create an order on the backend
+      const orderRes = await fetch("/api/payments/razorpay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: 49900, currency: "INR", plan: "pro" }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData.id) {
+        throw new Error(orderData.error || "Could not create Razorpay order");
       }
+
+      // 2. Load the checkout script
+      const scriptReady = await loadRazorpayScript();
+      if (!scriptReady || !(window as any).Razorpay) {
+        throw new Error("Razorpay checkout failed to load");
+      }
+
+      const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+      const options = {
+        key: keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Finvo Premium",
+        description: "Finvo Pro Workspace License",
+        order_id: orderData.id,
+        prefill: {
+          name: user.profile?.businessName || "",
+          email: user.email || "",
+        },
+        theme: { color: "#0a0a0a" },
+        handler: async (response: any) => {
+          try {
+            // 3. Verify the signature on the backend
+            const verifyRes = await fetch("/api/payments/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.success) {
+              throw new Error(verifyData.error || "Payment signature verification failed");
+            }
+
+            // 4. Persist payment + subscription + upgrade the user profile
+            const paymentId = response.razorpay_payment_id;
+            const subId = "sub_" + Math.random().toString(36).substring(2, 11);
+
+            await insertDoc("payments", paymentId, {
+              paymentId,
+              uid: user.uid,
+              plan: "pro",
+              amount: 499,
+              currency: "INR",
+              status: "success",
+              createdAt: new Date().toISOString(),
+            });
+            await insertDoc("subscriptions", subId, {
+              subscriptionId: subId,
+              uid: user.uid,
+              plan: "pro",
+              status: "active",
+              startDate: new Date().toISOString(),
+              endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+              paymentId,
+            });
+            await updateDoc("users", user.uid, {
+              subscriptionPlan: "pro",
+              subscriptionStatus: "active",
+              isPremium: true,
+              currentTier: "Premium",
+              profile: {
+                ...user.profile,
+                isPremium: true,
+                currentTier: "Premium",
+              },
+            });
+
+            await createAuditLog(user.uid, activeKhata?.id || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
+            await createNotification(
+              user.uid,
+              "Pro Membership Unlocked",
+              "Success! Your business profile has been upgraded to Pro. Enjoy full web workspace database controls.",
+              "security"
+            );
+
+            alert("Payment Successful! Your workspace has been upgraded to Pro. Please wait for page reload.");
+            window.location.reload();
+          } catch (err: any) {
+            console.error(err);
+            alert("Payment Verification Failed: " + (err.message || "Unknown error"));
+            setPaying(false);
+            setShowCheckout(false);
+          }
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", (err: any) => {
+        console.error("Razorpay payment failed:", err);
+        alert("Payment Failed. Please try again.");
+        setPaying(false);
+        setShowCheckout(false);
+      });
+      rzp.open();
+    } catch (err: any) {
+      console.error(err);
+      alert("Could not start checkout: " + (err.message || "Unknown error"));
       setPaying(false);
       setShowCheckout(false);
-    }, 1500);
+    }
   };
 
   if (loading) {
@@ -356,23 +428,16 @@ export default function SettingsPage() {
 
             <div className="space-y-2.5 mt-6">
               <button
-                onClick={() => handleUpgradePayment("success")}
+                onClick={handleUpgradePayment}
                 disabled={paying}
                 className="w-full h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-2"
               >
-                {paying ? "Verifying Transaction..." : "Simulate Successful Payment"}
-              </button>
-              <button
-                onClick={() => handleUpgradePayment("failed")}
-                disabled={paying}
-                className="w-full h-10 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-xl flex items-center justify-center"
-              >
-                Simulate Payment Failure
+                {paying ? "Opening Checkout..." : "Pay ₹499 & Upgrade"}
               </button>
             </div>
 
             <p className="text-[9px] text-neutral-400 text-center mt-4">
-              This is a secure local simulation sandbox. No real money will be charged.
+              Secured by Razorpay. You will be redirected to Razorpay's payment gateway.
             </p>
           </div>
         </div>

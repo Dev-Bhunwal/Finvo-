@@ -128,6 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (isFirebaseConfigured && auth) {
       const unsubAuth = onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
+        setLoading(true);
         try {
           if (fbUser) {
             console.log("[AuthContext] Firebase logged in:", fbUser.uid);
@@ -201,8 +202,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setKhatas([]);
             setActiveKhataState(null);
             setNotifications([]);
-            setIsSimulated(true);
-            await loadSimulatedUser("free");
+            if (isFirebaseConfigured) {
+              setIsSimulated(false);
+            } else {
+              setIsSimulated(true);
+              await loadSimulatedUser("free");
+            }
           }
         } catch (error) {
           console.error("[AuthContext] Auth transition error:", error);
@@ -213,8 +218,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setKhatas([]);
           setActiveKhataState(null);
           setNotifications([]);
-          setIsSimulated(true);
-          await loadSimulatedUser("free");
+          if (isFirebaseConfigured) {
+            setIsSimulated(false);
+          } else {
+            setIsSimulated(true);
+            await loadSimulatedUser("free");
+          }
         } finally {
           setLoading(false);
         }
@@ -287,6 +296,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Google Provider Authentication
   const signInWithGoogle = async () => {
     if (isFirebaseConfigured && auth) {
+      setLoading(true);
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } else {
