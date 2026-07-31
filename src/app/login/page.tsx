@@ -79,9 +79,7 @@ export default function LoginPage() {
         
         <div>
           <Link href="/" className="inline-flex items-center gap-2 mb-16">
-            <div className="w-8 h-8 rounded-lg bg-white text-neutral-950 flex items-center justify-center font-bold text-lg shadow-sm">
-              F
-            </div>
+            <img src="/logo.png" alt="Finvo Logo" className="w-8 h-8 rounded-lg object-contain" />
             <span className="font-bold text-xl tracking-tight text-white">Finvo</span>
           </Link>
           

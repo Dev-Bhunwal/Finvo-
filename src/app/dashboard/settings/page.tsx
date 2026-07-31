@@ -210,7 +210,7 @@ export default function SettingsPage() {
               },
             });
 
-            await createAuditLog(user.uid, activeKhata?.id || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
+            await createAuditLog(user.uid, business?.id || "none", "SUBSCRIPTION_UPGRADE", { plan: "pro", amount: 499 });
             await createNotification(
               user.uid,
               "Pro Membership Unlocked",
@@ -253,7 +253,7 @@ export default function SettingsPage() {
     );
   }
 
-  const isPro = user.subscriptionPlan === "pro" || user.subscriptionPlan === "admin";
+  const isPro = user?.subscriptionPlan === "pro" || user?.subscriptionPlan === "admin";
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -268,7 +268,7 @@ export default function SettingsPage() {
           <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Subscription Plan</span>
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-bold capitalize text-neutral-950">
-              {user.subscriptionPlan} Plan
+              {user?.subscriptionPlan || "free"} Plan
             </h3>
             {isPro && (
               <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">

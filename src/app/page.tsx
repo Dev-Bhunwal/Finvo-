@@ -25,6 +25,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import DeveloperFooter from "@/components/DeveloperFooter";
 
 export default function LandingPage() {
   const { user } = useAuth();
@@ -155,14 +156,14 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-neutral-900 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                F
-              </div>
+              <img src="/logo.png" alt="Finvo Logo" className="w-8 h-8 rounded-lg object-contain" />
               <span className="font-bold text-xl tracking-tight text-neutral-900">Finvo</span>
             </Link>
             <div className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-600">
               <a href="#features" className="hover:text-neutral-900 transition-colors">Features</a>
               <a href="#showcase" className="hover:text-neutral-900 transition-colors">App Showcase</a>
+              <Link href="/about" className="hover:text-neutral-900 transition-colors">About Ecosystem</Link>
+              <Link href="/download" className="hover:text-neutral-900 transition-colors font-medium">Download App</Link>
               <a href="#pricing" className="hover:text-neutral-900 transition-colors">Pricing</a>
               <a href="#faq" className="hover:text-neutral-900 transition-colors">FAQ</a>
             </div>
@@ -176,7 +177,7 @@ export default function LandingPage() {
             </Link>
             <Link 
               href="/dashboard" 
-              className="text-sm font-medium bg-neutral-900 text-white px-4 h-9 rounded-full inline-flex items-center justify-center hover:bg-neutral-800 transition-colors shadow-sm"
+              className="btn-3d-primary text-sm font-semibold px-5 h-10 inline-flex items-center justify-center"
             >
               Open Web Dashboard
               <ArrowRight className="w-4 h-4 ml-1.5" />
@@ -188,23 +189,16 @@ export default function LandingPage() {
       {/* ---------------- SECTION 1: HERO ---------------- */}
       <section className="relative pt-20 pb-24 overflow-hidden">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-800 text-xs font-semibold mb-6 shadow-sm border border-neutral-200"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              Smarter Financial Control for Small Businesses
-            </motion.div>
+          <div className="text-center max-w-4xl mx-auto mb-16">
             <motion.h1 
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-5xl md:text-6xl font-bold tracking-tight text-neutral-900 mb-6 leading-tight"
+              transition={{ duration: 0.6 }}
+              className="text-6xl sm:text-7xl md:text-8xl font-black tracking-tight mb-8 leading-[1.05]"
             >
-              Manage Your Business Finances Smarter with <span className="underline decoration-neutral-400">Finvo</span>
+              <span className="animated-black-gray-text block">
+                Manage Your Business Finances Smarter with <span className="underline decoration-neutral-400">Finvo</span>
+              </span>
             </motion.h1>
             <motion.p 
               initial={{ opacity: 0, y: 15 }}
@@ -220,16 +214,16 @@ export default function LandingPage() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
-              <a 
-                href="#download" 
-                className="w-full sm:w-auto px-8 h-12 rounded-full bg-neutral-900 text-white font-medium inline-flex items-center justify-center hover:bg-neutral-800 transition-colors shadow-lg shadow-neutral-200"
+              <Link 
+                href="/download" 
+                className="btn-3d-primary w-full sm:w-auto px-9 h-14 text-sm font-bold inline-flex items-center justify-center gap-2"
               >
-                <Download className="w-5 h-5 mr-2" />
-                Download Android App
-              </a>
+                <Download className="w-5 h-5" />
+                Download App
+              </Link>
               <Link 
                 href="/dashboard" 
-                className="w-full sm:w-auto px-8 h-12 rounded-full bg-white border border-neutral-200 text-neutral-900 font-medium inline-flex items-center justify-center hover:bg-neutral-50 transition-colors shadow-sm"
+                className="btn-3d-secondary w-full sm:w-auto px-9 h-14 text-sm font-bold inline-flex items-center justify-center gap-2"
               >
                 Open Web Dashboard
               </Link>
@@ -372,7 +366,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-neutral-800 pt-16 text-center">
             <div>
               <span className="text-3xl md:text-4xl font-bold block mb-1">
-                {stats.businesses.toLocaleString()}+
+                {stats.businesses.toLocaleString("en-US")}+
               </span>
               <span className="text-xs text-neutral-400 uppercase tracking-widest font-medium">Businesses Managed</span>
             </div>
@@ -384,13 +378,13 @@ export default function LandingPage() {
             </div>
             <div>
               <span className="text-3xl md:text-4xl font-bold block mb-1">
-                {stats.users.toLocaleString()}+
+                {stats.users.toLocaleString("en-US")}+
               </span>
               <span className="text-xs text-neutral-400 uppercase tracking-widest font-medium">Active Merchants</span>
             </div>
             <div>
               <span className="text-3xl md:text-4xl font-bold block mb-1">
-                {stats.accounts.toLocaleString()}+
+                {stats.accounts.toLocaleString("en-US")}+
               </span>
               <span className="text-xs text-neutral-400 uppercase tracking-widest font-medium">Customers Managed</span>
             </div>
@@ -936,21 +930,19 @@ export default function LandingPage() {
             Take Back Control of Your Cash Flow Today
           </h2>
           <p className="text-lg text-neutral-400 mb-10 max-w-2xl mx-auto">
-            Install the Finvo application on your Android phone and sync calculations with your desktop workspace.
+            Get Finvo on Web, Windows Desktop PC, or Android Mobile and sync all your customer ledgers seamlessly in real time.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a 
-              href="https://play.google.com/store" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="bg-white text-neutral-950 font-bold px-8 h-14 rounded-2xl inline-flex items-center justify-center hover:bg-neutral-100 transition-colors shadow-xl"
+            <Link 
+              href="/download" 
+              className="bg-white text-neutral-950 font-bold px-8 h-14 rounded-2xl inline-flex items-center justify-center hover:bg-neutral-100 transition-colors shadow-xl gap-2 text-sm"
             >
-              <Smartphone className="w-6 h-6 mr-2" />
-              Get on Google Play
-            </a>
+              <Download className="w-5 h-5" />
+              Download Apps (Web, Windows, Android)
+            </Link>
             <Link 
               href="/dashboard" 
-              className="border border-neutral-700 text-white font-bold px-8 h-14 rounded-2xl inline-flex items-center justify-center hover:bg-neutral-800 hover:border-neutral-500 transition-all"
+              className="border border-neutral-700 text-white font-bold px-8 h-14 rounded-2xl inline-flex items-center justify-center hover:bg-neutral-800 hover:border-neutral-500 transition-all text-sm"
             >
               Open Web Dashboard
             </Link>
@@ -958,59 +950,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------------- SECTION 11: FOOTER ---------------- */}
-      <footer className="bg-white border-t border-neutral-200 py-16">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-6 h-6 rounded bg-neutral-900 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-                F
-              </div>
-              <span className="font-bold text-base tracking-tight text-neutral-900">Finvo</span>
-            </div>
-            <p className="text-xs text-neutral-400 leading-relaxed">
-              Premium finance bookkeeping dashboard and SaaS tools for local stores and merchants.
-            </p>
-          </div>
-          <div>
-            <h5 className="text-xs font-bold text-neutral-800 uppercase tracking-widest mb-4">Company</h5>
-            <ul className="space-y-2.5 text-xs text-neutral-500">
-              <li><Link href="/about" className="hover:text-neutral-900 transition-colors">About Us</Link></li>
-              <li><Link href="/contact" className="hover:text-neutral-900 transition-colors">Contact Support</Link></li>
-              <li><Link href="/help-center" className="hover:text-neutral-900 transition-colors">Help Center</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h5 className="text-xs font-bold text-neutral-800 uppercase tracking-widest mb-4">Legal</h5>
-            <ul className="space-y-2.5 text-xs text-neutral-500">
-              <li><Link href="/privacy-policy" className="hover:text-neutral-900 transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms-and-conditions" className="hover:text-neutral-900 transition-colors">Terms of Service</Link></li>
-              <li><Link href="/refund-policy" className="hover:text-neutral-900 transition-colors">Refund Policy</Link></li>
-              <li><Link href="/cookies-policy" className="hover:text-neutral-900 transition-colors">Cookies Policy</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h5 className="text-xs font-bold text-neutral-800 uppercase tracking-widest mb-4">Dashboard</h5>
-            <ul className="space-y-2.5 text-xs text-neutral-500">
-              <li><Link href="/login" className="hover:text-neutral-900 transition-colors">Login Workspace</Link></li>
-              <li><Link href="/dashboard" className="hover:text-neutral-900 transition-colors">Web Ledger</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h5 className="text-xs font-bold text-neutral-800 uppercase tracking-widest mb-4">Connect</h5>
-            <ul className="space-y-2.5 text-xs text-neutral-500">
-              <li><a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-neutral-900 transition-colors">Twitter / X</a></li>
-              <li><a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-neutral-900 transition-colors">LinkedIn</a></li>
-              <li><a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-neutral-900 transition-colors">GitHub</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 border-t border-neutral-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-neutral-400">
-          <span>&copy; {new Date().getFullYear()} Finvo Inc. All rights reserved.</span>
-          <span>Made in India for small businesses globally.</span>
-        </div>
-      </footer>
+      {/* ---------------- SECTION 11: FOOTER WITH DEVELOPER & DARKMATTER BANNER ---------------- */}
+      <DeveloperFooter />
     </div>
   );
 }

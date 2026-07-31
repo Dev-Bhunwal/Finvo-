@@ -16,7 +16,7 @@ import {
 
 export default function ReportsPage() {
   const { user, business, activeKhata } = useAuth();
-  const isPro = user.subscriptionPlan === "pro" || user.subscriptionPlan === "admin";
+  const isPro = user?.subscriptionPlan === "pro" || user?.subscriptionPlan === "admin";
 
   const [transactions, setTransactions] = useState<any[]>([]);
   const [customers, setCustomers] = useState<any[]>([]);

@@ -24,7 +24,7 @@ import {
 
 export default function CustomersPage() {
   const { user, activeKhata } = useAuth();
-  const isPro = user.subscriptionPlan === "pro" || user.subscriptionPlan === "admin";
+  const isPro = user?.subscriptionPlan === "pro" || user?.subscriptionPlan === "admin";
 
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

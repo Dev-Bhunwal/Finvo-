@@ -19,12 +19,14 @@ service cloud.firestore {
     // Payments & Subscriptions (stored at root)
     match /payments/{payId} {
       allow read: if isLoggedIn() && (resource.data.uid == request.auth.uid);
-      allow write: if isLoggedIn();
+      allow create, update: if isLoggedIn() && (request.resource.data.uid == request.auth.uid);
+      allow delete: if isLoggedIn() && (resource.data.uid == request.auth.uid);
     }
 
     match /subscriptions/{subId} {
       allow read: if isLoggedIn() && (resource.data.uid == request.auth.uid);
-      allow write: if isLoggedIn();
+      allow create, update: if isLoggedIn() && (request.resource.data.uid == request.auth.uid);
+      allow delete: if isLoggedIn() && (resource.data.uid == request.auth.uid);
     }
 
     // Fallback: Block all other database paths by default

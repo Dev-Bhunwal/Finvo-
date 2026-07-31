@@ -66,7 +66,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   ];
 
   // Add Admin Panel item if user is an admin
-  if (user.subscriptionPlan === "admin") {
+  if (user?.subscriptionPlan === "admin") {
     menuItems.push({ label: "Admin Control Panel", path: "/dashboard/admin", icon: Shield });
   }
 
@@ -96,9 +96,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {/* Header logo */}
             <div className="flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neutral-950 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                  F
-                </div>
+                <img src="/logo.png" alt="Finvo Logo" className="w-8 h-8 rounded-lg object-contain" />
                 <span className="font-bold text-xl tracking-tight text-neutral-950">Finvo</span>
               </Link>
               <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1.5 hover:bg-neutral-100 rounded-lg">
@@ -134,14 +132,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="border-t border-neutral-100 pt-6 mt-8 space-y-4">
             <div className="flex items-center gap-3">
               <img 
-                src={user.profileImage} 
-                alt={user.name} 
+                src={user?.profileImage || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"} 
+                alt={user?.name || "User"} 
                 className="w-10 h-10 rounded-full border border-neutral-200 object-cover"
               />
               <div className="overflow-hidden">
-                <h4 className="text-xs font-bold truncate text-neutral-800">{user.name}</h4>
+                <h4 className="text-xs font-bold truncate text-neutral-800">{user?.name || "User"}</h4>
                 <span className="text-[10px] text-neutral-400 truncate block capitalize">
-                  {user.subscriptionPlan} Account
+                  {user?.subscriptionPlan || "free"} Account
                 </span>
               </div>
             </div>
@@ -203,11 +201,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="flex items-center gap-3">
             
             {/* Simulation controls wrapper (sandbox badge) */}
-            {isSimulated && (
+            {isSimulated && user && (
               <div className="flex items-center bg-amber-50/50 border border-amber-200 rounded-full px-2 py-1 gap-1">
                 <span className="text-[9px] font-bold text-amber-800 px-1">Sandbox Role:</span>
                 <select
-                  value={user.subscriptionPlan}
+                  value={user?.subscriptionPlan || "free"}
                   onChange={(e) => changeUserSimulated(e.target.value as any)}
                   className="bg-white border border-amber-200 rounded text-[9px] font-bold text-amber-800 px-1 py-0.5 focus:outline-none"
                 >
@@ -220,13 +218,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {/* Premium plan indicators */}
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
-              user.subscriptionPlan === "admin"
+              user?.subscriptionPlan === "admin"
                 ? "bg-purple-100 text-purple-800"
-                : user.subscriptionPlan === "pro"
+                : user?.subscriptionPlan === "pro"
                 ? "bg-neutral-950 text-white"
                 : "bg-neutral-100 text-neutral-500"
             }`}>
-              {user.subscriptionPlan}
+              {user?.subscriptionPlan || "free"}
             </span>
 
             {/* Notification Center */}
