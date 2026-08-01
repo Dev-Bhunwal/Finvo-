@@ -22,67 +22,74 @@ export default function DeveloperFooter() {
   ];
 
   return (
-    <footer className="bg-white border-t border-neutral-200 pt-16 pb-12">
-      <div className="max-w-7xl mx-auto px-6 space-y-16">
-        {/* ---------------- OFFICIAL DARKMATTER THEMED BANNER ---------------- */}
-        <div className="bg-[#050508] text-white rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-indigo-950/80 shadow-[0_0_50px_-15px_rgba(99,102,241,0.2)]">
-          {/* Cybernetic DarkMatter Ambient Glows */}
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl opacity-70 pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-violet-600/15 rounded-full blur-3xl opacity-60 pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(#1e1b4b_1px,transparent_1px)] [background-size:20px_20px] opacity-25 pointer-events-none" />
+    <footer className="bg-white pt-8 pb-12 overflow-hidden">
+      {/* ---------------- OFFICIAL DARKMATTER THEMED SEAMLESS SECTION ---------------- */}
+      <div 
+        className="bg-[#030308] text-white py-36 sm:py-48 relative overflow-hidden mb-16"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0%, black 35%, black 65%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 35%, black 65%, transparent 100%)'
+        }}
+      >
+        {/* Cybernetic DarkMatter Ambient Cosmic Glows */}
+        <div className="absolute -top-20 -right-20 w-96 h-96 bg-indigo-600/30 rounded-full blur-3xl opacity-75 pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-cyan-600/20 rounded-full blur-3xl opacity-70 pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-violet-600/20 rounded-full blur-3xl opacity-60 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(#312e81_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
 
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="space-y-4 max-w-2xl">
-              {/* Powered by DarkMatter Technologies Tag with Glowing Dot */}
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-indigo-950/70 text-indigo-200 text-xs font-semibold border border-indigo-800/60 shadow-inner">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]" />
-                <span className="tracking-wide">Powered by DarkMatter Technologies</span>
-              </div>
-
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Designed & Engineered by Dev Bhunwal
-              </h3>
-
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Founder & CEO of <a href="https://officialdarkmatter.com" target="_blank" rel="noopener noreferrer" className="text-cyan-300 font-bold underline underline-offset-4 hover:text-white transition-colors">DarkMatter Technologies</a>. Multi-Platform Software Architect specializing in Mobile (Flutter), Web (Next.js), Desktop (WinUI 3 / .NET 9), and AI Systems (43+ Production Apps Built).
-              </p>
-
-              {/* Technical Expertise Badges */}
-              <div className="flex flex-wrap gap-2 pt-2">
-                {techBadges.map((badge, idx) => (
-                  <span
-                    key={idx}
-                    className="text-[11px] font-semibold px-3 py-1 rounded-lg bg-indigo-950/40 text-slate-200 border border-indigo-900/40 backdrop-blur-sm"
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div className="space-y-4 max-w-2xl">
+            {/* Powered by DarkMatter Technologies Tag with Glowing Dot */}
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-indigo-950/80 text-indigo-200 text-xs font-semibold border border-indigo-800/80 shadow-lg">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_10px_#22d3ee]" />
+              <span className="tracking-wide">Powered by DarkMatter Technologies</span>
             </div>
 
-            {/* Quick Action Buttons for Developer & DarkMatter */}
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-indigo-950">
-              <a
-                href="https://officialdarkmatter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 text-white font-bold px-6 h-12 rounded-2xl inline-flex items-center justify-center gap-2 text-xs transition-all shadow-[0_0_25px_rgba(99,102,241,0.4)] hover:shadow-[0_0_35px_rgba(34,211,238,0.5)] group"
-              >
-                <span>Visit DarkMatter Website</span>
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" strokeWidth={1.75} />
-              </a>
+            <h3 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-sm">
+              Designed & Engineered by Dev Bhunwal
+            </h3>
 
-              <Link
-                href="/developer"
-                className="bg-indigo-950/50 border border-indigo-800/60 text-slate-200 hover:text-white font-semibold px-6 h-12 rounded-2xl inline-flex items-center justify-center gap-2 text-xs hover:bg-indigo-900/60 hover:border-indigo-700 transition-all group"
-              >
-                <Code2 className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
-                <span>Developer Profile & Specs</span>
-              </Link>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Founder & CEO of <a href="https://officialdarkmatter.com" target="_blank" rel="noopener noreferrer" className="text-cyan-300 font-bold underline underline-offset-4 hover:text-white transition-colors">DarkMatter Technologies</a>. Multi-Platform Software Architect specializing in Mobile (Flutter), Web (Next.js), Desktop (WinUI 3 / .NET 9), and AI Systems (43+ Production Apps Built).
+            </p>
+
+            {/* Technical Expertise Badges */}
+            <div className="flex flex-wrap gap-2 pt-2">
+              {techBadges.map((badge, idx) => (
+                <span
+                  key={idx}
+                  className="text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-indigo-950/60 text-slate-200 border border-indigo-800/60 backdrop-blur-md shadow-sm"
+                >
+                  {badge}
+                </span>
+              ))}
             </div>
           </div>
-        </div>
 
+          {/* Quick Action Buttons for Developer & DarkMatter */}
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-indigo-950/60">
+            <a
+              href="https://officialdarkmatter.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 text-white font-bold px-7 h-13 rounded-2xl inline-flex items-center justify-center gap-2 text-xs sm:text-sm transition-all shadow-[0_0_30px_rgba(99,102,241,0.5)] hover:shadow-[0_0_40px_rgba(34,211,238,0.6)] group"
+            >
+              <span>Visit DarkMatter Website</span>
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" strokeWidth={1.75} />
+            </a>
+
+            <Link
+              href="/developer"
+              className="bg-indigo-950/70 border border-indigo-800/80 text-slate-200 hover:text-white font-semibold px-7 h-13 rounded-2xl inline-flex items-center justify-center gap-2 text-xs sm:text-sm hover:bg-indigo-900/80 hover:border-indigo-700 transition-all group backdrop-blur-md"
+            >
+              <Code2 className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
+              <span>Developer Profile & Specs</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 space-y-16">
         {/* ---------------- SITEWIDE FOOTER LINKS GRID ---------------- */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div>

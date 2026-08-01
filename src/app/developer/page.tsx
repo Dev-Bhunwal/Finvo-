@@ -130,12 +130,21 @@ export default function DeveloperPage() {
       <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)] pointer-events-none opacity-60" />
 
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-40 glass-nav">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="Finvo Logo" className="w-8 h-8 rounded-lg object-contain" />
-              <span className="font-bold text-xl tracking-tight text-neutral-900">Finvo</span>
+      <nav 
+        className="sticky top-0 z-40 transition-all duration-300"
+        style={{ 
+          backgroundColor: 'rgba(255, 255, 255, 0.45)', 
+          backdropFilter: 'blur(16px) saturate(180%)', 
+          WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.4)',
+          boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.04)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <img src="/logo.png" alt="Finvo Logo" className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain shrink-0" />
+              <span className="font-bold text-lg sm:text-xl tracking-tight text-neutral-900 whitespace-nowrap">Finvo</span>
             </Link>
             <div className="hidden sm:flex items-center gap-2 text-xs text-neutral-400 font-medium">
               <span>/</span>
@@ -143,7 +152,7 @@ export default function DeveloperPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <Link
               href="/"
               className="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors hidden sm:inline-flex items-center gap-2 group"
@@ -155,17 +164,17 @@ export default function DeveloperPage() {
               href="https://officialdarkmatter.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-3d-secondary text-xs font-semibold px-4 h-10 inline-flex items-center justify-center gap-1.5"
+              className="btn-3d-secondary text-xs sm:text-sm font-semibold px-3 sm:px-4 h-8 sm:h-10 whitespace-nowrap inline-flex items-center justify-center gap-1.5 shrink-0"
             >
-              <span>DarkMatter Tech</span>
+              <span className="hidden xs:inline">DarkMatter</span>
               <ExternalLink className="w-3.5 h-3.5 text-neutral-500" strokeWidth={1.75} />
             </a>
             <Link
               href="/download"
-              className="btn-3d-primary text-xs font-semibold px-5 h-10 inline-flex items-center justify-center gap-2 group"
+              className="btn-3d-primary text-xs sm:text-sm font-semibold px-3 sm:px-5 h-8 sm:h-10 whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 group shrink-0"
             >
-              <span>Get Finvo Apps</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" strokeWidth={1.75} />
+              <span>Get Apps</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform duration-200" strokeWidth={1.75} />
             </Link>
           </div>
         </div>

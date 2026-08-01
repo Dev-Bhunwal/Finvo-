@@ -26,16 +26,17 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import DeveloperFooter from "@/components/DeveloperFooter";
+import LogoRevealOverlay from "@/components/LogoRevealOverlay";
 
 export default function LandingPage() {
   const { user } = useAuth();
   const [activeShowcaseTab, setActiveShowcaseTab] = useState("dashboard");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [stats, setStats] = useState({
-    businesses: 45000,
-    transactions: 2800000,
-    users: 120000,
-    accounts: 670000
+    businesses: 150,
+    transactions: 50000,
+    users: 500,
+    accounts: 2500
   });
 
   // Small effect to count stats upwards slightly for a live feel
@@ -43,11 +44,11 @@ export default function LandingPage() {
     const interval = setInterval(() => {
       setStats(prev => ({
         businesses: prev.businesses + Math.floor(Math.random() * 2),
-        transactions: prev.transactions + Math.floor(Math.random() * 5),
+        transactions: prev.transactions + Math.floor(Math.random() * 3),
         users: prev.users + Math.floor(Math.random() * 2),
-        accounts: prev.accounts + Math.floor(Math.random() * 3)
+        accounts: prev.accounts + Math.floor(Math.random() * 2)
       }));
-    }, 4000);
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -65,61 +66,61 @@ export default function LandingPage() {
       title: "Customer Ledger Management",
       desc: "Maintain precise records for every customer. Replace paper registers with a digital ledger that never gets lost.",
       icon: Users,
-      color: "bg-blue-50 text-blue-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Udhar Tracking",
       desc: "Record pending dues and credits instantly. Balance fields auto-update in real time with every entry.",
       icon: CreditCard,
-      color: "bg-amber-50 text-amber-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Income Tracking",
       desc: "Log daily sales and other direct earnings. Categorize transactions to see what generates the most revenue.",
       icon: TrendingUp,
-      color: "bg-emerald-50 text-emerald-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Expense Tracking",
       desc: "Keep a tab on rent, supplies, bills, and miscellaneous expenses. Identify channels draining cash flow.",
       icon: TrendingDown,
-      color: "bg-rose-50 text-rose-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Cloud Sync",
       desc: "Data syncs instantly across devices. Work on your mobile phone or desktop website simultaneously.",
       icon: RefreshCw,
-      color: "bg-indigo-50 text-indigo-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "WhatsApp Payment Reminders",
       desc: "Send friendly debt collection requests with pre-filled payment details directly through WhatsApp.",
       icon: MessageSquare,
-      color: "bg-green-50 text-green-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Business Reports",
       desc: "Generate monthly and weekly statement cards. Export summaries to review with partners or accountants.",
       icon: FileText,
-      color: "bg-purple-50 text-purple-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Multi Device Access",
       desc: "Log in with the same account across smartphones, tablets, and laptops. Keep your team on the same page.",
       icon: Smartphone,
-      color: "bg-sky-50 text-sky-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Analytics Dashboard",
       desc: "Understand cash flow trends, credit ratios, and customer retention at a glance with clean visual aids.",
       icon: Activity,
-      color: "bg-violet-50 text-violet-600"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
       title: "Secure Backup",
       desc: "Protected by Firebase security protocols and auto-backups. Rest assured that files are safe from hardware loss.",
       icon: Lock,
-      color: "bg-slate-50 text-slate-800"
+      color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     }
   ];
 
@@ -148,39 +149,48 @@ export default function LandingPage() {
 
   return (
     <div className="relative min-h-screen bg-[#fafafa]">
+      {/* Interactive Logo Reveal Overlay Splash */}
+      <LogoRevealOverlay />
+
       {/* Dynamic Grid Background Effect */}
       <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)] pointer-events-none opacity-60" />
 
       {/* ---------------- SECTION 11: HEADER (NAVBAR) ---------------- */}
-      <nav className="sticky top-0 z-50 glass-nav">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="Finvo Logo" className="w-8 h-8 rounded-lg object-contain" />
-              <span className="font-bold text-xl tracking-tight text-neutral-900">Finvo</span>
+      <nav 
+        className="sticky top-0 z-50 transition-all duration-300"
+        style={{ 
+          backgroundColor: 'rgba(255, 255, 255, 0.45)', 
+          backdropFilter: 'blur(16px) saturate(180%)', 
+          WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.4)',
+          boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.04)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-4 sm:gap-8 shrink-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <img src="/logo.png" alt="Finvo Logo" className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain shrink-0" />
+              <span className="font-bold text-lg sm:text-xl tracking-tight text-neutral-900 whitespace-nowrap">Finvo</span>
             </Link>
-            <div className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-600">
+            <div className="hidden sm:flex items-center gap-6 text-sm font-medium text-neutral-600">
               <a href="#features" className="hover:text-neutral-900 transition-colors">Features</a>
-              <a href="#showcase" className="hover:text-neutral-900 transition-colors">App Showcase</a>
               <Link href="/about" className="hover:text-neutral-900 transition-colors">About Ecosystem</Link>
-              <Link href="/download" className="hover:text-neutral-900 transition-colors font-medium">Download App</Link>
-              <a href="#pricing" className="hover:text-neutral-900 transition-colors">Pricing</a>
-              <a href="#faq" className="hover:text-neutral-900 transition-colors">FAQ</a>
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <Link 
               href="/login" 
-              className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+              className="text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors whitespace-nowrap shrink-0 px-1"
             >
               Sign In
             </Link>
             <Link 
               href="/dashboard" 
-              className="btn-3d-primary text-sm font-semibold px-5 h-10 inline-flex items-center justify-center"
+              className="btn-3d-primary text-xs sm:text-sm font-semibold px-3 sm:px-5 h-8 sm:h-10 whitespace-nowrap inline-flex items-center justify-center shrink-0"
             >
-              Open Web Dashboard
-              <ArrowRight className="w-4 h-4 ml-1.5" />
+              <span className="sm:hidden">Web Dashboard</span>
+              <span className="hidden sm:inline">Open Web Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-1 sm:ml-1.5" />
             </Link>
           </div>
         </div>
@@ -196,8 +206,11 @@ export default function LandingPage() {
               transition={{ duration: 0.6 }}
               className="text-6xl sm:text-7xl md:text-8xl font-black tracking-tight mb-8 leading-[1.05]"
             >
-              <span className="animated-black-gray-text block">
-                Manage Your Business Finances Smarter with <span className="underline decoration-neutral-400">Finvo</span>
+              <span className="animated-black-gray-text">
+                Build Smarter Finances with{" "}
+              </span>
+              <span className="animated-gold-text">
+                Finvo
               </span>
             </motion.h1>
             <motion.p 
@@ -238,49 +251,49 @@ export default function LandingPage() {
             className="relative max-w-5xl mx-auto rounded-2xl border border-neutral-200 bg-white shadow-2xl p-4 md:p-6 group overflow-hidden"
           >
             {/* Window bar */}
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-4 mb-4">
-              <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-rose-400" />
-                <div className="w-3 h-3 rounded-full bg-amber-400" />
-                <div className="w-3 h-3 rounded-full bg-emerald-400" />
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-3 sm:pb-4 mb-4 gap-2">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-400" />
+                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400" />
+                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400" />
               </div>
-              <div className="text-xs font-medium text-neutral-400 bg-neutral-50 px-4 py-1 rounded-full border border-neutral-100">
+              <div className="text-[10px] sm:text-xs font-medium text-neutral-400 bg-neutral-50 px-3 sm:px-4 py-1 rounded-full border border-neutral-100 whitespace-nowrap truncate max-w-[200px] sm:max-w-none text-center">
                 dashboard.finvo.com/sharma-kirana
               </div>
-              <div className="w-12 h-2" />
+              <div className="w-8 sm:w-12 h-2 shrink-0" />
             </div>
 
             {/* Simulated mini dashboard */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="border border-neutral-100 rounded-xl p-4 bg-neutral-50">
-                <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Today's Sales</span>
-                <span className="text-2xl font-bold text-neutral-950">₹32,450.00</span>
-                <span className="text-xs text-emerald-500 font-medium block mt-1">↑ +14.2% from yesterday</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <div className="border border-neutral-100 rounded-xl p-3.5 sm:p-4 bg-neutral-50">
+                <span className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Today's Sales</span>
+                <span className="text-xl sm:text-2xl font-bold text-neutral-950">₹32,450.00</span>
+                <span className="text-[11px] sm:text-xs text-emerald-500 font-medium block mt-1">↑ +14.2% from yesterday</span>
               </div>
-              <div className="border border-neutral-100 rounded-xl p-4 bg-neutral-50">
-                <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Active Debts (Udhar)</span>
-                <span className="text-2xl font-bold text-amber-600">₹84,120.00</span>
-                <span className="text-xs text-neutral-400 block mt-1">12 customers pending</span>
+              <div className="border border-neutral-100 rounded-xl p-3.5 sm:p-4 bg-neutral-50">
+                <span className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Active Debts (Udhar)</span>
+                <span className="text-xl sm:text-2xl font-bold text-amber-600">₹84,120.00</span>
+                <span className="text-[11px] sm:text-xs text-neutral-400 block mt-1">12 customers pending</span>
               </div>
-              <div className="border border-neutral-100 rounded-xl p-4 bg-neutral-50">
-                <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Monthly Expenses</span>
-                <span className="text-2xl font-bold text-neutral-950">₹18,220.00</span>
-                <span className="text-xs text-rose-500 font-medium block mt-1">↓ -8% under average</span>
+              <div className="border border-neutral-100 rounded-xl p-3.5 sm:p-4 bg-neutral-50">
+                <span className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Monthly Expenses</span>
+                <span className="text-xl sm:text-2xl font-bold text-neutral-950">₹18,220.00</span>
+                <span className="text-[11px] sm:text-xs text-rose-500 font-medium block mt-1">↓ -8% under average</span>
               </div>
             </div>
 
             {/* Simulated chart drawing */}
-            <div className="border border-neutral-100 rounded-xl p-4 bg-neutral-50/50 mb-4 h-60 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-neutral-800">Weekly Performance Analytics</span>
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-neutral-900" /> Income</span>
-                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Expenses</span>
+            <div className="border border-neutral-100 rounded-xl p-3.5 sm:p-4 bg-neutral-50/50 mb-4 flex flex-col justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm font-semibold text-neutral-800 tracking-tight">Weekly Performance Analytics</span>
+                <div className="flex items-center gap-3 text-[10px] sm:text-xs shrink-0">
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-neutral-900 shrink-0" /> Income</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" /> Expenses</span>
                 </div>
               </div>
               
               {/* Graphic bars simulating dynamic charts */}
-              <div className="h-36 flex items-end justify-between gap-4 px-2">
+              <div className="h-32 sm:h-36 flex items-end justify-between gap-2 sm:gap-4 px-1 sm:px-2">
                 {[45, 60, 35, 80, 55, 90, 75].map((h, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
                     <div className="w-full flex gap-1 items-end h-full">
@@ -297,47 +310,24 @@ export default function LandingPage() {
                         className="flex-1 bg-rose-400 rounded-t-sm"
                       />
                     </div>
-                    <span className="text-[10px] text-neutral-400 mt-2">Day {i + 1}</span>
+                    <span className="text-[9px] sm:text-[10px] text-neutral-400 mt-2">Day {i + 1}</span>
                   </div>
                 ))}
               </div>
             </div>
-
-            {/* Parallax Floating Cards */}
-            <motion.div 
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute right-8 top-24 hidden lg:flex items-center gap-3 bg-white p-3.5 rounded-xl border border-neutral-200 shadow-lg max-w-xs"
-            >
-              <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">
-                +
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-neutral-800">Payment Verified</h4>
-                <p className="text-[10px] text-neutral-400">₹8,000 received from Rahul V.</p>
-              </div>
-            </motion.div>
-
-            <motion.div 
-              animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute left-8 bottom-16 hidden lg:flex items-center gap-3 bg-white p-3.5 rounded-xl border border-neutral-200 shadow-lg max-w-xs"
-            >
-              <div className="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">
-                !
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-neutral-800">Udhar Alert</h4>
-                <p className="text-[10px] text-neutral-400">Due reminder sent to Sanjay</p>
-              </div>
-            </motion.div>
           </motion.div>
         </div>
       </section>
 
       {/* ---------------- SECTION 2: TRUST & STATISTICS ---------------- */}
-      <section className="bg-neutral-900 text-white py-20 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
+      <section 
+        className="bg-neutral-950 text-white py-44 sm:py-60 relative overflow-hidden"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0%, black 42%, black 58%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 42%, black 58%, transparent 100%)'
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-2">Built for Trust</span>
@@ -363,7 +353,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-neutral-800 pt-16 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-16 text-center">
             <div>
               <span className="text-3xl md:text-4xl font-bold block mb-1">
                 {stats.businesses.toLocaleString("en-US")}+
@@ -372,7 +362,7 @@ export default function LandingPage() {
             </div>
             <div>
               <span className="text-3xl md:text-4xl font-bold block mb-1">
-                {(stats.transactions / 1000000).toFixed(1)}M+
+                {(stats.transactions / 1000).toFixed(0)}K+
               </span>
               <span className="text-xs text-neutral-400 uppercase tracking-widest font-medium">Transactions Recorded</span>
             </div>
@@ -394,26 +384,26 @@ export default function LandingPage() {
 
       {/* ---------------- SECTION 3: APP SHOWCASE ---------------- */}
       <section id="showcase" className="py-24 max-w-7xl mx-auto px-6">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 mb-4">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-900 mb-6">
             Simplicity at Your Fingertips
           </h2>
-          <p className="text-neutral-500">
+          <p className="text-lg sm:text-xl text-neutral-500 leading-relaxed font-normal">
             Browse through some of the core screens in the Finvo mobile application. Swipe or click to view screen mockups.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Showcase Navigation */}
-          <div className="lg:col-span-4 space-y-2">
+          <div className="lg:col-span-4 flex lg:flex-col overflow-x-auto gap-2.5 pb-2 lg:pb-0 shrink-0 scrollbar-none">
             {showcaseScreens.map((screen) => (
               <button
                 key={screen.id}
                 onClick={() => setActiveShowcaseTab(screen.id)}
-                className={`w-full text-left p-4 rounded-xl border transition-all ${
+                className={`whitespace-nowrap px-5 py-3 sm:px-6 sm:py-3.5 rounded-full lg:rounded-2xl border text-xs sm:text-sm transition-all shrink-0 text-left ${
                   activeShowcaseTab === screen.id
-                    ? "bg-white border-neutral-300 shadow-md font-semibold text-neutral-900"
-                    : "border-transparent text-neutral-500 hover:text-neutral-800"
+                    ? "bg-neutral-900 border-neutral-900 text-white shadow-md font-semibold"
+                    : "bg-neutral-50 border-neutral-200/80 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
                 }`}
               >
                 {screen.label}
@@ -422,15 +412,20 @@ export default function LandingPage() {
           </div>
 
           {/* Interactive Showcase Screen */}
-          <div className="lg:col-span-8 flex justify-center bg-neutral-100/50 rounded-2xl p-10 border border-neutral-200">
-            <div className="relative w-72 h-[560px] bg-neutral-950 rounded-[40px] border-[10px] border-neutral-900 shadow-2xl overflow-hidden flex flex-col">
-              {/* Speaker pill */}
-              <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-neutral-900 rounded-full z-20 flex items-center justify-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-neutral-800" />
+          <div className="lg:col-span-8 flex justify-center py-4">
+            <div className="relative w-72 max-w-[288px] h-[520px] sm:h-[560px] bg-neutral-950 rounded-[36px] sm:rounded-[40px] border-[8px] sm:border-[10px] border-neutral-900 shadow-2xl overflow-hidden flex flex-col shrink-0">
+              {/* Exact iPhone Pro Dynamic Island */}
+              <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-5 bg-black rounded-full z-30 flex items-center justify-between px-3 pointer-events-none shadow-md">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#0c0c0e] flex items-center justify-center">
+                  <div className="w-1 h-1 rounded-full bg-[#16161a]" />
+                </div>
+                <div className="w-2 h-2 rounded-full bg-[#0a0a0c] flex items-center justify-center">
+                  <div className="w-0.5 h-0.5 rounded-full bg-[#181822]" />
+                </div>
               </div>
 
               {/* In-app screens */}
-              <div className="flex-1 bg-white pt-8 px-4 flex flex-col justify-between overflow-y-auto">
+              <div className="flex-1 bg-white pt-9 px-4 flex flex-col justify-between overflow-y-auto">
                 <AnimatePresence mode="wait">
                   {activeShowcaseTab === "dashboard" && (
                     <motion.div 
@@ -438,7 +433,7 @@ export default function LandingPage() {
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="space-y-4"
+                      className="space-y-4 pt-1"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Merchant Home</span>
@@ -446,23 +441,23 @@ export default function LandingPage() {
                       </div>
                       <div className="p-3 bg-neutral-900 text-white rounded-xl">
                         <span className="text-[9px] text-neutral-400">Total Net Income</span>
-                        <h4 className="text-lg font-bold">₹76,820.00</h4>
+                        <h4 className="text-lg font-bold whitespace-nowrap">₹76,820.00</h4>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="border border-neutral-100 p-2.5 rounded-xl bg-neutral-50">
-                          <span className="text-[9px] text-neutral-400">Credit (Given)</span>
-                          <span className="text-xs font-bold text-neutral-900 block">₹12,400</span>
+                          <span className="text-[9px] text-neutral-400 whitespace-nowrap block">Credit (Given)</span>
+                          <span className="text-xs font-bold text-neutral-900 block whitespace-nowrap">₹12,400</span>
                         </div>
                         <div className="border border-neutral-100 p-2.5 rounded-xl bg-neutral-50">
-                          <span className="text-[9px] text-neutral-400">Debit (Recv)</span>
-                          <span className="text-xs font-bold text-amber-600 block">₹4,200</span>
+                          <span className="text-[9px] text-neutral-400 whitespace-nowrap block">Debit (Recv)</span>
+                          <span className="text-xs font-bold text-amber-600 block whitespace-nowrap">₹4,200</span>
                         </div>
                       </div>
                       <div className="space-y-2">
                         <span className="text-[10px] font-bold text-neutral-400 block">Quick Action</span>
                         <div className="grid grid-cols-2 gap-2">
-                          <button className="h-8 text-[10px] font-medium bg-neutral-100 rounded-lg">Add Customer</button>
-                          <button className="h-8 text-[10px] font-medium bg-neutral-900 text-white rounded-lg">Record Sales</button>
+                          <button className="h-8 text-[10px] font-medium bg-neutral-100 rounded-lg whitespace-nowrap px-1">Add Customer</button>
+                          <button className="h-8 text-[10px] font-medium bg-neutral-900 text-white rounded-lg whitespace-nowrap px-1">Record Sales</button>
                         </div>
                       </div>
                     </motion.div>
@@ -474,7 +469,7 @@ export default function LandingPage() {
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="space-y-3"
+                      className="space-y-3 pt-1"
                     >
                       <span className="text-xs font-bold text-neutral-800">Customer Dues</span>
                       <div className="space-y-2">
@@ -501,7 +496,7 @@ export default function LandingPage() {
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="space-y-3"
+                      className="space-y-3 pt-1"
                     >
                       <span className="text-xs font-bold text-neutral-800">Income Logs</span>
                       <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-800">
@@ -527,7 +522,7 @@ export default function LandingPage() {
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="space-y-3"
+                      className="space-y-3 pt-1"
                     >
                       <span className="text-xs font-bold text-neutral-800">Expense Logs</span>
                       <div className="p-3 bg-rose-50 border border-rose-100 rounded-xl text-rose-800">
@@ -553,7 +548,7 @@ export default function LandingPage() {
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="space-y-3 text-center py-6"
+                      className="space-y-3 text-center py-6 pt-1"
                     >
                       <div className="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2">
                         <FileText className="w-6 h-6" />
@@ -570,7 +565,7 @@ export default function LandingPage() {
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="space-y-3"
+                      className="space-y-3 pt-1"
                     >
                       <span className="text-xs font-bold text-neutral-800">Settings</span>
                       <div className="space-y-2 text-[10px]">
@@ -606,12 +601,12 @@ export default function LandingPage() {
       {/* ---------------- SECTION 4: FEATURES ---------------- */}
       <section id="features" className="py-24 bg-white border-y border-neutral-100">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-20">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-2">Powerful Features</span>
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 mb-4">
+          <div className="text-center max-w-3xl mx-auto mb-20">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-3">Powerful Features</span>
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-900 mb-6">
               Everything Needed for Seamless Accounting
             </h2>
-            <p className="text-neutral-500 leading-relaxed">
+            <p className="text-lg sm:text-xl text-neutral-500 leading-relaxed font-normal">
               No complex modules. Finvo combines premium Apple-inspired minimalism with easy tools customized for local merchants.
             </p>
           </div>
@@ -640,11 +635,11 @@ export default function LandingPage() {
       <section className="py-24 max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-2">Web Dashboard</span>
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 mb-6">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-3">Web Dashboard</span>
+            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-neutral-900 mb-6 leading-tight">
               Access Your Bookkeeping on Any Big Screen
             </h2>
-            <p className="text-neutral-500 leading-relaxed mb-6">
+            <p className="text-base sm:text-lg text-neutral-500 leading-relaxed mb-6">
               Need to review transaction details, view larger customer logs, or run monthly statements from a desktop? Use our read-only Web Dashboard under the Free account, or upgrade to Pro to manage records completely on the web browser.
             </p>
             <div className="space-y-4">
@@ -705,11 +700,11 @@ export default function LandingPage() {
       {/* ---------------- SECTION 6: COMPARISON ---------------- */}
       <section className="py-20 bg-neutral-50 border-y border-neutral-200/60">
         <div className="max-w-4xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold tracking-tight text-neutral-900 mb-4">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-900 mb-6">
               Notebook Ledger vs Finvo
             </h2>
-            <p className="text-neutral-500">
+            <p className="text-lg sm:text-xl text-neutral-500 leading-relaxed font-normal">
               Why thousands of local merchants are throwing away their physical account registers.
             </p>
           </div>
@@ -720,7 +715,9 @@ export default function LandingPage() {
                 <tr className="bg-neutral-50 border-b border-neutral-200">
                   <th className="p-4 font-bold text-neutral-700">Capabilities</th>
                   <th className="p-4 font-bold text-neutral-400">Paper Notebook</th>
-                  <th className="p-4 font-bold text-neutral-900 bg-neutral-100/50">Finvo SaaS</th>
+                  <th className="p-4 sm:p-5 font-black text-base sm:text-xl bg-neutral-100/80 border-l border-neutral-200/80">
+                    <span className="animated-gold-text">Finvo</span> <span className="text-neutral-900">SaaS</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -734,7 +731,7 @@ export default function LandingPage() {
                   <tr key={idx} className="hover:bg-neutral-50/50">
                     <td className="p-4 font-semibold text-neutral-900">{row.metric}</td>
                     <td className="p-4 text-neutral-400">{row.note}</td>
-                    <td className="p-4 text-neutral-800 font-medium bg-neutral-100/20">{row.finvo}</td>
+                    <td className="p-4 font-semibold text-neutral-900 bg-neutral-100/30 border-l border-neutral-200/40">{row.finvo}</td>
                   </tr>
                 ))}
               </tbody>
@@ -745,12 +742,12 @@ export default function LandingPage() {
 
       {/* ---------------- SECTION 7: PRICING ---------------- */}
       <section id="pricing" className="py-24 max-w-6xl mx-auto px-6">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-2">Pricing Plans</span>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 mb-4">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-3">Pricing Plans</span>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-900 mb-6">
             A Plan Tailored for Every Merchant
           </h2>
-          <p className="text-neutral-500">
+          <p className="text-lg sm:text-xl text-neutral-500 leading-relaxed font-normal">
             Start logging for free on your phone, or unlock full database editing controls on the web.
           </p>
         </div>
@@ -760,7 +757,7 @@ export default function LandingPage() {
           <div className="border border-neutral-200 rounded-3xl p-8 bg-white flex flex-col justify-between hover:shadow-lg transition-shadow">
             <div>
               <div className="flex justify-between items-center mb-6">
-                <span className="text-sm font-bold uppercase tracking-widest text-neutral-400">Free Tier</span>
+                <span className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-neutral-900">FREE</span>
                 <span className="text-xs font-semibold px-2.5 py-1 bg-neutral-100 rounded-full text-neutral-700">Mobile Essential</span>
               </div>
               <div className="mb-6">
@@ -799,10 +796,7 @@ export default function LandingPage() {
             
             <div>
               <div className="flex justify-between items-center mb-6">
-                <span className="text-sm font-bold uppercase tracking-widest text-neutral-900 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500 animate-pulse" />
-                  Pro Tier
-                </span>
+                <span className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-neutral-900">PRO</span>
                 <span className="text-xs font-semibold px-2.5 py-1 bg-neutral-950 text-white rounded-full">Recommended</span>
               </div>
               <div className="mb-6">
@@ -841,10 +835,10 @@ export default function LandingPage() {
       {/* ---------------- SECTION 8: TESTIMONIALS ---------------- */}
       <section className="bg-[#fafafa] py-24 border-t border-neutral-100">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-2">Merchant Reviews</span>
-            <h2 className="text-3xl font-bold tracking-tight text-neutral-900 mb-4">
-              Trusted by 10,000+ Business Owners
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 block mb-3">Merchant Reviews</span>
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-900 mb-6">
+              Loved by Early Merchant Adopters
             </h2>
           </div>
 
@@ -924,7 +918,14 @@ export default function LandingPage() {
       </section>
 
       {/* ---------------- SECTION 10: DOWNLOAD APP ---------------- */}
-      <section id="download" className="py-24 bg-neutral-900 text-white relative overflow-hidden">
+      <section 
+        id="download" 
+        className="py-40 sm:py-56 bg-neutral-950 text-white relative overflow-hidden"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0%, black 40%, black 60%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 40%, black 60%, transparent 100%)'
+        }}
+      >
         <div className="max-w-5xl mx-auto px-6 text-center relative z-10">
           <h2 className="text-4xl font-bold tracking-tight mb-6">
             Take Back Control of Your Cash Flow Today

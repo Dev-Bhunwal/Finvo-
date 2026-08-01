@@ -1,6 +1,11 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore, enableIndexedDbPersistence } from "firebase/firestore";
+import { 
+  getFirestore, 
+  initializeFirestore, 
+  persistentLocalCache, 
+  persistentMultipleTabManager 
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -25,17 +30,20 @@ if (isFirebaseConfigured) {
   try {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
     auth = getAuth(app);
-    db = getFirestore(app);
 
-    // Enable IndexedDB persistence for offline-first resilience
-    if (typeof window !== "undefined" && db) {
-      enableIndexedDbPersistence(db).catch((err) => {
-        if (err.code === "failed-precondition") {
-          console.warn("Firestore offline persistence: Multiple tabs open simultaneously.");
-        } else if (err.code === "unimplemented") {
-          console.warn("Firestore offline persistence: Browser does not support IndexedDB.");
-        }
-      });
+    // Initialize Firestore with modern multi-tab persistent cache
+    if (typeof window !== "undefined") {
+      try {
+        db = initializeFirestore(app, {
+          localCache: persistentLocalCache({
+            tabManager: persistentMultipleTabManager()
+          })
+        });
+      } catch {
+        db = getFirestore(app);
+      }
+    } else {
+      db = getFirestore(app);
     }
     console.log("Firebase initialized successfully for Project ID:", firebaseConfig.projectId);
   } catch (error) {
