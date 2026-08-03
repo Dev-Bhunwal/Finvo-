@@ -27,16 +27,31 @@ export default function DownloadPage() {
 
   React.useEffect(() => {
     if (typeof window !== "undefined") {
-      setQrTargetUrl(window.location.origin + "/download");
+      setQrTargetUrl(window.location.origin + "/api/download/android");
     }
   }, []);
 
-  const handleSimulatedDownload = (fileName: string, platformName: string) => {
+  const handleDownload = (fileUrl: string | null, fileName: string, platformName: string) => {
+    if (!fileUrl) {
+      setDownloadToast(`Finvo ${platformName} is Coming Soon! 🚀 Stay tuned for release.`);
+      setTimeout(() => {
+        setDownloadToast(null);
+      }, 4500);
+      return;
+    }
+
     setDownloadToast(`Starting download for ${platformName} (${fileName})...`);
     
+    const link = document.createElement("a");
+    link.href = fileUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
     setTimeout(() => {
       setDownloadToast(null);
-    }, 4000);
+    }, 4500);
   };
 
   const platforms = [
@@ -74,12 +89,12 @@ export default function DownloadPage() {
       id: "windows",
       title: "Desktop App for Windows",
       subtitle: "Ultra-fast standalone application engineered for Windows PC.",
-      badge: "Recommended for Merchants",
-      badgeColor: "bg-neutral-900 text-white border-neutral-800",
+      badge: "Coming Soon",
+      badgeColor: "bg-amber-100 text-amber-900 border-amber-300 font-bold",
       icon: Monitor,
       iconColor: "text-neutral-900",
-      version: "v2.4.0 (64-bit)",
-      size: "64.2 MB Installer",
+      version: "v2.4.0 (Coming Soon)",
+      size: "Coming Soon",
       recommendedFor: "Windows 10 / 11 PC & Laptops",
       features: [
         "Offline-first engine — record entries without internet",
@@ -89,13 +104,13 @@ export default function DownloadPage() {
         "Low RAM footprint & instant boot speed"
       ],
       primaryCta: {
-        text: "Download Windows App (.exe)",
-        onClick: () => handleSimulatedDownload("Finvo-Setup-v2.4.0.exe", "Windows Desktop App"),
+        text: "Download Windows App (.exe) — Coming Soon",
+        onClick: () => handleDownload(null, "Finvo-Setup-v2.4.0.exe", "Windows Desktop App"),
         icon: Download
       },
       secondaryCta: {
-        text: "Portable ZIP Version (62 MB)",
-        onClick: () => handleSimulatedDownload("Finvo-Portable-v2.4.0.zip", "Windows Portable ZIP")
+        text: "Portable ZIP Version — Coming Soon",
+        onClick: () => handleDownload(null, "Finvo-Portable-v2.4.0.zip", "Windows Portable ZIP")
       }
     },
     {
@@ -107,7 +122,7 @@ export default function DownloadPage() {
       icon: Smartphone,
       iconColor: "text-neutral-900",
       version: "v2.4.0 (Android 7.0+)",
-      size: "28.4 MB APK",
+      size: "66.7 MB APK",
       recommendedFor: "Android Phones & Tablets",
       features: [
         "One-click WhatsApp payment & reminder messages",
@@ -118,13 +133,13 @@ export default function DownloadPage() {
       ],
       primaryCta: {
         text: "Download Direct APK",
-        onClick: () => handleSimulatedDownload("Finvo-v2.4.0.apk", "Android App APK"),
+        onClick: () => handleDownload("/api/download/android", "Finvo-v2.4.0.apk", "Android App APK"),
         icon: Download
       },
       secondaryCta: {
-        text: "Get on Google Play Store",
-        href: "https://play.google.com/store",
-        isExternal: true,
+        text: "Direct APK Link (/apk/app-release.apk)",
+        href: "/apk/app-release.apk",
+        isExternal: false,
         icon: ExternalLink
       }
     }

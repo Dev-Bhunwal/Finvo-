@@ -17,6 +17,14 @@ export const metadata: Metadata = {
   title: "Finvo — Premium Business Finance Management SaaS Platform",
   description: "Track customers, udhar accounts, payments, expenses, income, and business performance from anywhere with secure cloud backups and automated WhatsApp payment reminders.",
   keywords: ["business finance", "udhar tracking", "ledger account", "expense tracking", "shop ledger", "freelance accounting", "GST invoices"],
+  icons: {
+    icon: [
+      { url: "/logo.png", type: "image/png" },
+      { url: "/favicon.ico" }
+    ],
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

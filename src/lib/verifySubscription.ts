@@ -7,9 +7,11 @@ export type VerificationResult =
 /**
  * Reusable server-side helper to verify Firebase ID Token and check user's Pro/Admin subscription status in Firestore.
  * Enforces safe default-deny: missing fields, missing documents, or unhandled Firestore errors default to denial.
+ * Strictly disables mock tokens in production builds.
  */
 export async function verifySubscription(req: Request): Promise<VerificationResult> {
   let token: string | null = null;
+  const isDev = process.env.NODE_ENV === "development";
 
   try {
     // 1. Extract Bearer token from Authorization header or request body
@@ -34,7 +36,7 @@ export async function verifySubscription(req: Request): Promise<VerificationResu
       return {
         success: false,
         statusCode: 401,
-        error: "Authentication token required. Please provide a valid Firebase ID token in Authorization header or request body.",
+        error: "Authentication token required. Please provide a valid Firebase ID token.",
       };
     }
 
@@ -46,10 +48,10 @@ export async function verifySubscription(req: Request): Promise<VerificationResu
         const decodedToken = await adminAuth.verifyIdToken(token);
         uid = decodedToken.uid;
       } catch (err: any) {
-        // Simulation / mock tokens check for local sandbox dev
-        if (token === "mock_pro_token" || token.startsWith("mock_user_pro")) {
+        // Simulation / mock tokens strictly restricted to development mode
+        if (isDev && (token === "mock_pro_token" || token.startsWith("mock_user_pro"))) {
           uid = "mock_user_pro";
-        } else if (token === "mock_free_token" || token.startsWith("mock_user_free")) {
+        } else if (isDev && (token === "mock_free_token" || token.startsWith("mock_user_free"))) {
           uid = "mock_user_free";
         } else {
           return {
@@ -60,7 +62,14 @@ export async function verifySubscription(req: Request): Promise<VerificationResu
         }
       }
     } else {
-      // Sandbox fallback mode when Admin Auth is unconfigured
+      // Unconfigured Admin Auth fallback mode — strictly disallowed in production
+      if (!isDev) {
+        return {
+          success: false,
+          statusCode: 500,
+          error: "Server authentication service configuration error.",
+        };
+      }
       if (token === "mock_free_token" || token.includes("free")) {
         uid = "mock_user_free";
       } else {
@@ -99,11 +108,11 @@ export async function verifySubscription(req: Request): Promise<VerificationResu
         return {
           success: false,
           statusCode: 500,
-          error: "Server error occurred while checking subscription status. Please try again later.",
+          error: "Server error occurred while checking subscription status.",
         };
       }
-    } else {
-      // Simulation / Sandbox mock mapping
+    } else if (isDev) {
+      // Simulation / Sandbox mock mapping in development mode
       if (uid === "mock_user_free" || token.includes("free")) {
         subscriptionPlan = "free";
         subscriptionStatus = "active";
@@ -111,6 +120,12 @@ export async function verifySubscription(req: Request): Promise<VerificationResu
         subscriptionPlan = "pro";
         subscriptionStatus = "active";
       }
+    } else {
+      return {
+        success: false,
+        statusCode: 403,
+        error: "Access denied.",
+      };
     }
 
     // 4. Enforce Safe Default Deny for plan and status checks
