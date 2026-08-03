@@ -15,22 +15,25 @@ export default function LogoRevealOverlay() {
         console.log("Autoplay attempt:", err);
       });
     }
-
-    // Trigger Zoom-In effect at 3.8s (last ~1 second of 5s video)
-    const zoomTimer = setTimeout(() => {
-      setIsZooming(true);
-    }, 3800);
-
-    // Complete reveal & land on page at 5.0s
-    const doneTimer = setTimeout(() => {
-      setIsDone(true);
-    }, 5000);
-
-    return () => {
-      clearTimeout(zoomTimer);
-      clearTimeout(doneTimer);
-    };
   }, []);
+
+  const handleLoadedMetadata = () => {
+    if (videoRef.current) {
+      const duration = videoRef.current.duration;
+      if (duration && !isNaN(duration)) {
+        const zoomDelay = Math.max(0, (duration - 1.0) * 1000);
+        const doneDelay = duration * 1000;
+
+        setTimeout(() => {
+          setIsZooming(true);
+        }, zoomDelay);
+
+        setTimeout(() => {
+          setIsDone(true);
+        }, doneDelay);
+      }
+    }
+  };
 
   if (isDone) return null;
 
@@ -52,11 +55,12 @@ export default function LogoRevealOverlay() {
       >
         <video
           ref={videoRef}
-          src="/video/logo-reveal.mp4"
+          src="/video/newfinal.mp4"
           autoPlay
           muted
           playsInline
           preload="auto"
+          onLoadedMetadata={handleLoadedMetadata}
           className="w-full h-full object-contain sm:object-cover"
           onEnded={() => setIsDone(true)}
         />

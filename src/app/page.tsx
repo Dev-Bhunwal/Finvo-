@@ -69,7 +69,7 @@ export default function LandingPage() {
       color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
     },
     {
-      title: "Udhar Tracking",
+      title: "Borrow Tracking",
       desc: "Record pending dues and credits instantly. Balance fields auto-update in real time with every entry.",
       icon: CreditCard,
       color: "bg-neutral-100 text-neutral-900 border border-neutral-200/80"
@@ -219,7 +219,7 @@ export default function LandingPage() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-neutral-500 mb-10 leading-relaxed"
             >
-              Track customers, udhar accounts, payments, expenses, income, and business performance from anywhere. Safe, real-time, and mobile-ready.
+              Track customers, borrow accounts, payments, expenses, income, and business performance from anywhere. Safe, real-time, and mobile-ready.
             </motion.p>
             <motion.div 
               initial={{ opacity: 0, y: 15 }}
@@ -271,7 +271,7 @@ export default function LandingPage() {
                 <span className="text-[11px] sm:text-xs text-emerald-500 font-medium block mt-1">↑ +14.2% from yesterday</span>
               </div>
               <div className="border border-neutral-100 rounded-xl p-3.5 sm:p-4 bg-neutral-50">
-                <span className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Active Debts (Udhar)</span>
+                <span className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase tracking-wider block mb-1">Active Debts (Borrow)</span>
                 <span className="text-xl sm:text-2xl font-bold text-amber-600">₹84,120.00</span>
                 <span className="text-[11px] sm:text-xs text-neutral-400 block mt-1">12 customers pending</span>
               </div>

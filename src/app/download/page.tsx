@@ -255,7 +255,7 @@ export default function DownloadPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-lg md:text-xl text-neutral-500 max-w-3xl mx-auto leading-relaxed mb-10"
           >
-            Manage your daily transactions, customer udhar, and financial reports seamlessly across Web browsers, Windows PC desktop app, and Android mobile phone.
+            Manage your daily transactions, customer borrow accounts, and financial reports seamlessly across Web browsers, Windows PC desktop app, and Android mobile phone.
           </motion.p>
         </div>
       </section>

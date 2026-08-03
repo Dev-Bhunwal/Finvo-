@@ -98,7 +98,7 @@ export default function DeveloperFooter() {
               <span className="font-bold text-base tracking-tight text-neutral-900">Finvo</span>
             </div>
             <p className="text-xs text-neutral-400 leading-relaxed">
-              Premium SaaS financial workbook & ledger system built for local merchants and businesses globally.
+              SaaS financial workbook & ledger system built for local merchants and businesses globally.
             </p>
           </div>
 
