@@ -9,7 +9,13 @@ export default function LogoRevealOverlay() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    // Autoplay video immediately on mount
+    // Skip video on mobile devices / screens (< 640px)
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      setIsDone(true);
+      return;
+    }
+
+    // Autoplay video immediately on mount for tabs and desktop
     if (videoRef.current) {
       videoRef.current.play().catch((err) => {
         console.log("Autoplay attempt:", err);
@@ -51,7 +57,7 @@ export default function LogoRevealOverlay() {
           duration: isZooming ? 1.0 : 0.2,
           ease: [0.4, 0, 0.2, 1],
         }}
-        className="fixed inset-0 w-screen h-screen z-[99999] bg-[#dce0e5] overflow-hidden pointer-events-none select-none flex items-center justify-center"
+        className="fixed inset-0 w-screen h-screen z-[99999] bg-[#dce0e5] overflow-hidden pointer-events-none select-none hidden sm:flex items-center justify-center"
       >
         <video
           ref={videoRef}
